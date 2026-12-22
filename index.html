@@ -37,7 +37,7 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-xl shadow-inner tracking-tighter border border-blue-400/30">KPI</div>
         <div>
           <h1 class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px] text-blue-400">v12.4 一鍵清除拖拉錯誤與防呆重整版</p>
+          <p class="text-[10px] text-blue-400">v12.5 一鍵清除拖拉錯誤與防呆重整版</p>
         </div>
       </div>
       
@@ -407,13 +407,14 @@
     }
 
     window.silentSyncToCloud = async function() {
-        if (!window.currentUser || !window.firebaseDB || !window.firebaseDoc || !window.firebaseSetDoc) return;
+        if (!window.currentUser) { console.warn("未登入，資料僅存於本機記憶體，關閉頁面將消失"); return; }
+        if (!window.firebaseDB || !window.firebaseDoc || !window.firebaseSetDoc) return;
         window.autoSaveCloudData();
         const payload = { cloudData: window.cloudData, timestamp: Date.now() };
         try {
             await window.firebaseSetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid), payload);
             console.log("☁️ 雲端背景同步成功！");
-        } catch (e) { console.error("背景儲存失敗", e); }
+        } catch (e) { console.error("背景儲存失敗", e); alert("⚠️ 雲端同步失敗，資料可能未存檔！\n原因：" + e.message + "\n請確認網路後按「☁️ 儲存雲端」重試。"); }
     }
 
     window.loadFromCloud = async function() {
@@ -422,7 +423,15 @@
         const docSnap = await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid));
         if (docSnap.exists()) {
           const data = docSnap.data();
+          const localMonthly = (window.cloudData && window.cloudData.monthly) || {};
           window.cloudData = data.cloudData || { monthly: {}, globalSettings: { projects: [] } };
+          if (!window.cloudData.monthly) window.cloudData.monthly = {};
+          Object.keys(localMonthly).forEach(ym => {
+            const lm = localMonthly[ym];
+            if (lm && lm.worklogData && lm.worklogData.length > 0 && !(window.cloudData.monthly[ym] && window.cloudData.monthly[ym].worklogData && window.cloudData.monthly[ym].worklogData.length > 0)) {
+              window.cloudData.monthly[ym] = lm;
+            }
+          });
           
           if(!window.cloudData.globalSettings) window.cloudData.globalSettings = { projects: [] };
           window.projectDictionary = window.cloudData.globalSettings.projects || [];
@@ -499,7 +508,7 @@
         html += `<option value="${y}" ${y === currentYear ? "selected" : ""}>${y} 年 (民國${y - 1911}年)</option>`;
       }
       yearSelect.innerHTML = html;
-      document.getElementById("monthSelect").value = "11";
+      document.getElementById("monthSelect").value = String(new Date().getMonth()+1).padStart(2,"0");
       updateSheetNamePreview();
     }
 
@@ -1186,6 +1195,9 @@
     window.handleWorklogUpload = function(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (!window.currentUser) {
+        if (!confirm("⚠️ 你尚未登入 Google！\n現在上傳的工時只會存在這個瀏覽器分頁，關閉頁面就會消失，不會存到雲端。\n\n建議先按取消、登入 Google 後再上傳。\n仍要繼續上傳嗎？")) { event.target.value=""; return; }
+      }
       window.worklogFileName = file.name;
       const reader = new FileReader();
       reader.onload = function(e) {
