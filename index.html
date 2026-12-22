@@ -37,7 +37,7 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-xl shadow-inner tracking-tighter border border-blue-400/30">KPI</div>
         <div>
           <h1 class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px] text-blue-400">v12.6 一鍵清除拖拉錯誤與防呆重整版</p>
+          <p class="text-[10px] text-blue-400">v12.7 一鍵清除拖拉錯誤與防呆重整版</p>
         </div>
       </div>
       
@@ -1437,7 +1437,7 @@
         if (j4P) j4P.textContent = `${j4Percent.toFixed(2)}%`;
 
         const cellH4 = document.getElementById("cellH4Input");
-        if (cellH4) cellH4.value = Math.round(j4Percent);
+        if (cellH4) cellH4.value = Math.min(Math.round(j4Percent), 120);
 
         let deductSection = "  • 全月無請假/無效扣除工時";
         if (deductItems.length > 0) {
@@ -1461,7 +1461,7 @@ ${deductSection}
 - 實際有效工時：${actualEffectiveHours}h (實填有效 ${actualEffectiveHours}h ＋ 加班 ${data.totalOt}h)
 - 雙向驗算：基準 ${stdBaseHours}h ＋ 加班 ${data.totalOt}h － 扣除 ${totalDeductHours}h ＝ ${actualEffectiveHours}h
 - 財務構面達成率：(${actualEffectiveHours} / ${targetHoursInteger}) × 100% ＝ ${j4Percent.toFixed(2)}%
-- 財務構面得分：${Math.round(j4Percent)}分`;
+- 財務構面得分：${Math.min(Math.round(j4Percent), 120)}分`;
         }
 
         updateJ14TrainingBox(data.computedDays);
@@ -1758,7 +1758,7 @@ ${deductSection}
           targetSheet.getCell("A1").value = a1Val.replace(/\d+年度/, `${rocYear}年度`);
         }
 
-        targetSheet.getCell("H4").value = Number(document.getElementById("cellH4Input").value) || 120;
+        targetSheet.getCell("H4").value = Math.min(Number(document.getElementById("cellH4Input").value) || 120, 120);
         targetSheet.getCell("J4").value = document.getElementById("cellJ4Input").value;
         targetSheet.getCell("J6").value = document.getElementById("cellJ6Input").value;
         targetSheet.getCell("J10").value = document.getElementById("cellJ10Input").value;
