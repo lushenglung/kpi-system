@@ -37,7 +37,7 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-xl shadow-inner tracking-tighter border border-blue-400/30">KPI</div>
         <div>
           <h1 class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px] text-blue-400">v12.5 一鍵清除拖拉錯誤與防呆重整版</p>
+          <p class="text-[10px] text-blue-400">v12.6 一鍵清除拖拉錯誤與防呆重整版</p>
         </div>
       </div>
       
@@ -341,6 +341,49 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    provider.addScope('https://www.googleapis.com/auth/drive.appdata');
+    window.driveToken = sessionStorage.getItem('kpi_drive_token') || null;
+    window.driveFileId = null;
+    const DRIVE_FILE = 'kpi-cloud-data.json';
+    async function driveFindFile(){
+      const r = await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='"+DRIVE_FILE+"'&fields=files(id,modifiedTime)", {headers:{Authorization:'Bearer '+window.driveToken}});
+      if(!r.ok) throw new Error('Drive 查詢失敗 '+r.status);
+      const j = await r.json();
+      return (j.files && j.files[0]) ? j.files[0].id : null;
+    }
+    window.driveSave = async function(payload){
+      if(!window.driveToken) throw new Error('no-token');
+      if(!window.driveFileId) window.driveFileId = await driveFindFile();
+      const body = JSON.stringify(payload);
+      if(window.driveFileId){
+        const r = await fetch('https://www.googleapis.com/upload/drive/v3/files/'+window.driveFileId+'?uploadType=media', {method:'PATCH', headers:{Authorization:'Bearer '+window.driveToken,'Content-Type':'application/json'}, body});
+        if(!r.ok) throw new Error('Drive 儲存失敗 '+r.status);
+      } else {
+        const meta = {name:DRIVE_FILE, parents:['appDataFolder']};
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(meta)],{type:'application/json'}));
+        form.append('file', new Blob([body],{type:'application/json'}));
+        const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method:'POST', headers:{Authorization:'Bearer '+window.driveToken}, body:form});
+        if(!r.ok) throw new Error('Drive 建立失敗 '+r.status);
+        window.driveFileId = (await r.json()).id;
+      }
+    };
+    window.driveLoad = async function(){
+      if(!window.driveToken) throw new Error('no-token');
+      if(!window.driveFileId) window.driveFileId = await driveFindFile();
+      if(!window.driveFileId) return null;
+      const r = await fetch('https://www.googleapis.com/drive/v3/files/'+window.driveFileId+'?alt=media', {headers:{Authorization:'Bearer '+window.driveToken}});
+      if(!r.ok) throw new Error('Drive 讀取失敗 '+r.status);
+      return await r.json();
+    };
+    window.saveToCloud = async function(payload){
+      if(window.driveToken){
+        try { await window.driveSave(payload); console.log('☁️ Drive 同步成功'); return 'drive'; }
+        catch(e){ console.warn('Drive 同步失敗，退回 Firebase', e); }
+      }
+      await window.firebaseSetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid), payload);
+      return 'firebase';
+    };
 
     window.firebaseDB = db;
     window.firebaseDoc = doc;
@@ -349,8 +392,16 @@
 
     let currentUser = null;
 
-    document.getElementById('loginBtn').addEventListener('click', () => {
-      signInWithPopup(auth, provider).catch(error => alert("登入失敗: " + error.message));
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const cred = GoogleAuthProvider.credentialFromResult(result);
+        if (cred && cred.accessToken) {
+          window.driveToken = cred.accessToken;
+          sessionStorage.setItem('kpi_drive_token', cred.accessToken);
+        }
+        await window.loadFromCloud();
+      } catch(error) { alert("登入失敗: " + error.message); }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -391,8 +442,7 @@
       try {
         window.autoSaveCloudData();
         const payload = { cloudData: window.cloudData, timestamp: Date.now() };
-        await window.firebaseSetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid), payload);
-        
+        await window.saveToCloud(payload);
         btn.innerHTML = `✅ 儲存成功`;
         btn.classList.remove('bg-emerald-600'); btn.classList.add('bg-blue-600');
         setTimeout(() => { 
@@ -412,13 +462,38 @@
         window.autoSaveCloudData();
         const payload = { cloudData: window.cloudData, timestamp: Date.now() };
         try {
-            await window.firebaseSetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid), payload);
+            await window.saveToCloud(payload);
             console.log("☁️ 雲端背景同步成功！");
         } catch (e) { console.error("背景儲存失敗", e); alert("⚠️ 雲端同步失敗，資料可能未存檔！\n原因：" + e.message + "\n請確認網路後按「☁️ 儲存雲端」重試。"); }
     }
 
     window.loadFromCloud = async function() {
       if (!window.currentUser) return;
+      if (window.driveToken) {
+        try {
+          const driveData = await window.driveLoad();
+          if (driveData && driveData.cloudData) {
+            const localMonthly = (window.cloudData && window.cloudData.monthly) || {};
+            window.cloudData = driveData.cloudData;
+            if (!window.cloudData.monthly) window.cloudData.monthly = {};
+            Object.keys(localMonthly).forEach(ym => { const lm = localMonthly[ym]; if (lm && lm.worklogData && lm.worklogData.length > 0 && !(window.cloudData.monthly[ym] && window.cloudData.monthly[ym].worklogData && window.cloudData.monthly[ym].worklogData.length > 0)) window.cloudData.monthly[ym] = lm; });
+            if(!window.cloudData.globalSettings) window.cloudData.globalSettings = { projects: [] };
+            window.projectDictionary = window.cloudData.globalSettings.projects || [];
+            renderDictList();
+            if (window.cloudData.template && window.cloudData.template.base64) {
+              window.kpiTemplateFileName = window.cloudData.template.fileName;
+              window.kpiTemplateBase64 = window.cloudData.template.base64;
+              window.kpiTemplateArrayBuffer = window.base64ToArrayBuffer(window.kpiTemplateBase64);
+              const b2 = document.getElementById("templateStatusBadge");
+              b2.className = "bg-emerald-900/50 border border-emerald-700 px-1.5 py-0.5 rounded shadow-sm text-[9px] truncate max-w-[80px] text-emerald-300";
+              b2.textContent = window.kpiTemplateFileName;
+            }
+            window.restoreMonthData();
+            console.log('☁️ 已從 Google Drive 載入資料');
+            return;
+          }
+        } catch(e) { console.warn('Drive 載入失敗，改讀 Firebase', e); }
+      }
       try {
         const docSnap = await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid));
         if (docSnap.exists()) {
@@ -446,6 +521,10 @@
               b2.textContent = window.kpiTemplateFileName;
           }
           window.restoreMonthData();
+          if (window.driveToken) {
+            try { await window.driveSave({ cloudData: window.cloudData, timestamp: Date.now() }); console.log('☁️ 已將 Firebase 資料搬移到 Google Drive'); }
+            catch(e) { console.warn('搬移 Drive 失敗（Drive API 可能尚未啟用）', e); }
+          }
         }
       } catch (e) { console.error("雲端讀取失敗", e); }
     }
