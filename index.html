@@ -212,7 +212,7 @@
     body { font-weight: 400; letter-spacing: .01em; }
     body .font-black { font-weight: 700; }
     body .font-extrabold, body .font-bold { font-weight: 600; }
-    body .text-slate-100, body .text-white:not(button *) { color:#161d2b; }
+    body .text-slate-100 { color:#161d2b; }
     body .text-slate-200 { color:#2a3242; } body .text-slate-300 { color:#3d4759; }
     body .text-slate-400, body .text-slate-500 { color:#66738a; }
     body .text-slate-600 { color:#8b96a8; }
@@ -266,6 +266,16 @@
     body #exportKpiBtn { padding:18px 44px; font-size:16px; font-weight:700; border-radius:22px; min-height:58px; }
     .day-panel button[onclick="toggleDayForm()"] { padding:11px 26px !important; font-size:14px; font-weight:700; border-radius:99px; min-height:44px; }
     #dayForm button { padding-top:12px; padding-bottom:12px; font-size:14px; font-weight:700; min-height:46px; }
+    /* v12.21 J 區塊檔案管理風 */
+    .day-panel button[onclick="toggleDayForm()"], #dayForm button[onclick="saveDayForm()"] { color:#ffffff !important; }
+    .j-card { background:#f2f5f9; border:none; border-radius:20px; padding:16px; }
+    .j-label { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#161d2b; margin-bottom:10px; }
+    .j-ico { width:32px; height:32px; border-radius:10px; background:#ffffff; display:inline-flex; align-items:center; justify-content:center; font-size:15px; flex:none; }
+    .j-sub { font-size:11px; font-weight:400; color:#8b96a8; }
+    .j-card textarea { background:#ffffff !important; border:none !important; border-radius:14px; padding:12px 14px; font-size:12.5px; color:#2a3242; line-height:1.75; width:100%; outline:none; resize:vertical; }
+    .j-card textarea:focus { outline:2px solid #7cc0f2; }
+    #cellJ4Input, #cellJ14Input { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+
     body button[onclick^="regenerateSingle"] { padding:6px 14px; font-size:12px; font-weight:600; }
     .nav-item { padding:12px 14px; font-size:14px; }
 
@@ -312,7 +322,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.20 免授權代理版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.21 J區塊改版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -322,7 +332,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.20 免授權代理版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.21 J區塊改版</p>
         </div>
       </div>
       
@@ -385,7 +395,7 @@
             工時日曆大表
             </h2>
             <button onclick="openSelectDateModal()" class="ml-4 px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-1 border border-blue-400/50 cursor-pointer">
-                ➕ 快速新增活動 (選日期)
+                <span style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,0.28);align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span> 快速新增活動 (選日期)
             </button>
         </div>
         
@@ -465,7 +475,7 @@
         </h2>
         <div class="flex items-center gap-3">
           <label class="text-[11px] font-bold text-slate-300 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded cursor-pointer hover:bg-slate-800 transition"><input type="checkbox" id="crossYearReset" class="mr-1 accent-emerald-500"> 跨年總表</label>
-          <input type="text" id="newSheetNameInput" class="text-[11px] px-3 py-1.5 rounded border border-slate-600 bg-slate-900 text-slate-200 w-24 text-center font-bold outline-none focus:border-emerald-500" placeholder="頁籤名稱">
+          <input type="text" id="newSheetNameInput" class="text-[13px] px-3 py-2.5 rounded-xl border-none bg-slate-900 text-slate-200 w-40 text-center font-bold outline-none" placeholder="頁籤名稱">
           <button onclick="generateAllDrafts()" class="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold rounded-lg shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2 border border-purple-400/30">
             ✨ 雙引擎自動生成
           </button>
@@ -489,40 +499,40 @@
 
         <div class="lg:col-span-2 space-y-4">
           <div class="grid grid-cols-2 gap-4">
-            <div class="border border-orange-900/30 bg-orange-950/20 rounded-xl p-3 shadow-inner">
-              <label class="block text-[11px] font-bold text-orange-400 mb-2">📌 J4 公式 (財務構面 - 嚴謹雙向驗算)</label>
+            <div class="j-card">
+              <label class="j-label"><span class="j-ico" style="color:#e8a13a">📌</span> J4 公式 <span class="j-sub">財務構面 · 嚴謹雙向驗算</span></label>
               <textarea id="cellJ4Input" rows="7" class="w-full text-[10px] p-2.5 rounded border border-orange-900/50 bg-slate-900 text-orange-200/90 outline-none focus:border-orange-500 leading-relaxed font-mono"></textarea>
             </div>
-            <div class="border border-orange-900/30 bg-orange-950/20 rounded-xl p-3 shadow-inner">
-              <label class="block text-[11px] font-bold text-orange-400 mb-2">🎓 J14 內外訓 <span class="font-normal text-orange-500/70 ml-1 text-[9px]">(自動抓取訓練任務)</span></label>
+            <div class="j-card">
+              <label class="j-label"><span class="j-ico" style="color:#7a5ff0">🎓</span> J14 內外訓 <span class="j-sub">自動抓取訓練任務</span></label>
               <textarea id="cellJ14Input" rows="7" class="w-full text-[10px] p-2.5 rounded border border-orange-900/50 bg-slate-900 text-orange-200/90 outline-none focus:border-orange-500 leading-relaxed font-mono"></textarea>
             </div>
           </div>
 
-          <div class="border border-slate-700 rounded-xl p-3 bg-slate-900 shadow-inner focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500/30 transition">
-            <div class="flex justify-between items-center mb-1.5">
-                <label class="text-[11px] font-extrabold text-emerald-400 flex items-center">
-                    📌 J6 任務執行效益 <span id="j6Source"></span>
+          <div class="j-card">
+            <div class="flex justify-between items-center mb-2">
+                <label class="j-label" style="margin-bottom:0">
+                    <span class="j-ico" style="color:#2f8fe8">🎯</span> J6 任務執行效益 <span id="j6Source"></span>
                 </label>
                 <button type="button" onclick="regenerateSingle('j6')" class="text-[10px] text-blue-400 hover:text-white font-bold bg-slate-800 border border-slate-600 px-2 py-0.5 rounded transition">🔄 換個說法</button>
             </div>
             <textarea id="cellJ6Input" oninput="debounceAutoSaveCloudData()" rows="3" class="w-full border-none p-1 text-[11px] font-medium text-slate-200 bg-transparent outline-none resize-none placeholder-slate-600 leading-relaxed" placeholder="整理好任務後，點選上方「雙引擎自動生成」或於此手動編輯..."></textarea>
           </div>
           
-          <div class="border border-slate-700 rounded-xl p-3 bg-slate-900 shadow-inner focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500/30 transition">
-            <div class="flex justify-between items-center mb-1.5">
-                <label class="text-[11px] font-extrabold text-emerald-400 flex items-center">
-                    📌 J10 客戶 / 主管滿意度 <span id="j10Source"></span>
+          <div class="j-card">
+            <div class="flex justify-between items-center mb-2">
+                <label class="j-label" style="margin-bottom:0">
+                    <span class="j-ico" style="color:#35b26f">💬</span> J10 客戶 / 主管滿意度 <span id="j10Source"></span>
                 </label>
                 <button type="button" onclick="regenerateSingle('j10')" class="text-[10px] text-blue-400 hover:text-white font-bold bg-slate-800 border border-slate-600 px-2 py-0.5 rounded transition">🔄 換個說法</button>
             </div>
             <textarea id="cellJ10Input" oninput="debounceAutoSaveCloudData()" rows="3" class="w-full border-none p-1 text-[11px] font-medium text-slate-200 bg-transparent outline-none resize-none placeholder-slate-600 leading-relaxed" placeholder="點選上方「雙引擎自動生成」產出草稿..."></textarea>
           </div>
           
-          <div class="border border-slate-700 rounded-xl p-3 bg-slate-900 shadow-inner focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500/30 transition">
-            <div class="flex justify-between items-center mb-1.5">
-                <label class="text-[11px] font-extrabold text-emerald-400 flex items-center">
-                    📌 J11 團隊滿意度 <span id="j11Source"></span>
+          <div class="j-card">
+            <div class="flex justify-between items-center mb-2">
+                <label class="j-label" style="margin-bottom:0">
+                    <span class="j-ico" style="color:#e85d9e">🤝</span> J11 團隊滿意度 <span id="j11Source"></span>
                 </label>
                 <button type="button" onclick="regenerateSingle('j11')" class="text-[10px] text-blue-400 hover:text-white font-bold bg-slate-800 border border-slate-600 px-2 py-0.5 rounded transition">🔄 換個說法</button>
             </div>
