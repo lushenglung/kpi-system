@@ -9,79 +9,126 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
-    /* HELM 舵台風格層：CSS 變數主題 + 手寫語意 class + keyframes 動畫 */
+    /* 系統配色：跟隨 prefers-color-scheme，淺色為預設、系統深色時自動變深 */
     :root {
-      --helm-bg: #050b18; --helm-panel: rgba(10, 25, 47, 0.92); --helm-panel-2: rgba(13, 34, 64, 0.85);
-      --helm-text: #dbeafe; --helm-muted: #7d93b2; --helm-accent: #22d3ee; --helm-accent-2: #fb923c;
-      --helm-border: rgba(34, 211, 238, 0.28); --helm-glow: 0 0 18px rgba(34, 211, 238, 0.18);
+      color-scheme: light dark;
+      --helm-bg: #f4f6fa; --helm-panel: #ffffff; --helm-panel-2: #f8fafc;
+      --helm-text: #1e293b; --helm-heading: #0f172a; --helm-muted: #64748b;
+      --helm-accent: #0891b2; --helm-accent-2: #ea580c; --helm-accent-soft: rgba(8,145,178,0.10);
+      --helm-border: #dbe3ee; --helm-glow: 0 1px 3px rgba(15,23,42,0.08);
+      --side-bg: linear-gradient(180deg, #ffffff, #f1f5f9); --header-bg: rgba(255,255,255,0.92);
+      --nav-text: #475569; --nav-active-bg: linear-gradient(90deg, rgba(8,145,178,0.14), rgba(8,145,178,0.03));
+      --cal-bg: #ffffff; --cal-off: #f1f5f9; --cal-empty: #f8fafc; --cal-under: #fff1f2; --cal-blank: #f8fafc;
+      --cal-border: #dbe3ee; --month-bg: #f8fafc; --bar-track: #e2e8f0;
       --side-w: 232px;
     }
-    body { font-family: 'Noto Sans TC', sans-serif; color: var(--helm-text);
-      background:
-        radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,0.14), transparent 60%),
-        radial-gradient(700px 420px at -10% 110%, rgba(251,146,60,0.10), transparent 60%),
-        linear-gradient(160deg, #071224 0%, var(--helm-bg) 55%, #030712 100%);
-      background-attachment: fixed; }
-    .glass-card { background: var(--helm-panel); backdrop-filter: blur(10px); border: 1px solid var(--helm-border); box-shadow: var(--helm-glow), 0 10px 25px -5px rgba(0,0,0,0.55); }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --helm-bg: #0b1220; --helm-panel: rgba(17,30,52,0.95); --helm-panel-2: rgba(13,34,64,0.85);
+        --helm-text: #dbeafe; --helm-heading: #f0f9ff; --helm-muted: #7d93b2;
+        --helm-accent: #22d3ee; --helm-accent-2: #fb923c; --helm-accent-soft: rgba(34,211,238,0.12);
+        --helm-border: rgba(34,211,238,0.28); --helm-glow: 0 0 18px rgba(34,211,238,0.16);
+        --side-bg: linear-gradient(180deg, rgba(8,20,40,0.97), rgba(4,10,24,0.97)); --header-bg: rgba(5,11,24,0.92);
+        --nav-text: #a9c3e2; --nav-active-bg: linear-gradient(90deg, rgba(34,211,238,0.20), rgba(34,211,238,0.04));
+        --cal-bg: linear-gradient(165deg, rgba(21,45,82,0.92), rgba(9,22,44,0.95));
+        --cal-off: linear-gradient(165deg, rgba(10,20,40,0.9), rgba(5,11,24,0.95));
+        --cal-empty: linear-gradient(165deg, rgba(17,36,66,0.85), rgba(8,18,38,0.92));
+        --cal-under: linear-gradient(165deg, rgba(80,24,42,0.75), rgba(35,12,28,0.92));
+        --cal-blank: rgba(15,30,55,0.35); --cal-border: rgba(56,89,140,0.55);
+        --month-bg: rgba(10,25,47,0.85); --bar-track: rgba(30,58,95,0.8);
+      }
+    }
+    body { font-family: 'Noto Sans TC', sans-serif; color: var(--helm-text); background: var(--helm-bg); }
+    .glass-card { background: var(--helm-panel); border: 1px solid var(--helm-border); box-shadow: var(--helm-glow); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--helm-border); border-radius: 3px; }
     .status-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px; border: 1px solid transparent; }
 
     /* 左邊主要功能選單 */
     .side-nav { position: fixed; inset: 0 auto 0 0; width: var(--side-w); z-index: 45; display: flex; flex-direction: column;
-      background: linear-gradient(180deg, rgba(8,20,40,0.97), rgba(4,10,24,0.97)); border-right: 1px solid var(--helm-border);
-      box-shadow: 8px 0 30px rgba(0,0,0,0.45), var(--helm-glow); padding: 20px 14px; }
+      background: var(--side-bg); border-right: 1px solid var(--helm-border); box-shadow: var(--helm-glow); padding: 20px 14px; }
     .content-wrap { margin-left: var(--side-w); min-height: 100vh; }
-    .side-brand { display: flex; align-items: center; gap: 12px; padding: 2px 6px 18px; border-bottom: 1px solid rgba(34,211,238,0.18); }
+    .side-brand { display: flex; align-items: center; gap: 12px; padding: 2px 6px 18px; border-bottom: 1px solid var(--helm-border); }
     .helm-orbit { position: relative; width: 44px; height: 44px; flex: none; }
     .helm-orbit::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
-      border: 2px dashed rgba(34,211,238,0.75); animation: helm-orbit-spin 14s linear infinite; }
-    .helm-orbit::after { content: ""; position: absolute; inset: 9px; border-radius: 50%;
-      border: 2px solid var(--helm-accent-2); box-shadow: 0 0 12px rgba(251,146,60,0.55); }
+      border: 2px dashed var(--helm-accent); opacity: .75; animation: helm-orbit-spin 14s linear infinite; }
+    .helm-orbit::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid var(--helm-accent-2); }
     .helm-orbit i { position: absolute; top: -2px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
-      background: var(--helm-accent); box-shadow: 0 0 10px var(--helm-accent); animation: helm-star-pulse 2.4s ease-in-out infinite; }
+      background: var(--helm-accent); animation: helm-star-pulse 2.4s ease-in-out infinite; }
     @keyframes helm-orbit-spin { to { transform: rotate(360deg); } }
     @keyframes helm-star-pulse { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
-    .side-brand h1 { font-size: 15px; font-weight: 900; letter-spacing: .12em; color: #f0f9ff; line-height: 1.25; }
+    .side-brand h1 { font-size: 15px; font-weight: 900; letter-spacing: .12em; color: var(--helm-heading); line-height: 1.25; }
     .side-brand p { font-size: 10px; color: var(--helm-accent); letter-spacing: .18em; }
     .nav-caption { font-size: 10px; font-weight: 800; letter-spacing: .22em; color: var(--helm-muted); margin: 18px 8px 8px; }
     .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 6px;
-      border-radius: 12px; border: 1px solid transparent; color: #a9c3e2; font-size: 13px; font-weight: 800; transition: all .18s; cursor: pointer; background: transparent; }
-    .nav-item:hover { color: #f0f9ff; border-color: rgba(34,211,238,0.35); background: rgba(34,211,238,0.07); }
-    .nav-item.active { color: #ecfeff; border-color: var(--helm-border); background: linear-gradient(90deg, rgba(34,211,238,0.20), rgba(34,211,238,0.04));
-      box-shadow: inset 3px 0 0 var(--helm-accent), var(--helm-glow); }
+      border-radius: 12px; border: 1px solid transparent; color: var(--nav-text); font-size: 13px; font-weight: 800; transition: all .18s; cursor: pointer; background: transparent; }
+    .nav-item:hover { color: var(--helm-heading); border-color: var(--helm-border); background: var(--helm-accent-soft); }
+    .nav-item.active { color: var(--helm-heading); border-color: var(--helm-border); background: var(--nav-active-bg);
+      box-shadow: inset 3px 0 0 var(--helm-accent); }
     .nav-item .nav-ico { font-size: 15px; width: 20px; text-align: center; flex: none; }
     .nav-item .nav-soon { margin-left: auto; font-size: 9px; font-weight: 800; color: var(--helm-accent-2);
-      border: 1px solid rgba(251,146,60,0.45); border-radius: 99px; padding: 1px 6px; }
-    .side-foot { margin-top: auto; padding: 14px 8px 0; border-top: 1px solid rgba(34,211,238,0.15); font-size: 10px; color: var(--helm-muted); line-height: 1.7; }
+      border: 1px solid var(--helm-accent-2); border-radius: 99px; padding: 1px 6px; }
+    .side-foot { margin-top: auto; padding: 14px 8px 0; border-top: 1px solid var(--helm-border); font-size: 10px; color: var(--helm-muted); line-height: 1.7; }
 
-    /* 日曆：HELM 艦橋格狀顯示 */
-    .helm-calendar { border: 1px solid var(--helm-border); border-radius: 16px; overflow: hidden;
-      background: linear-gradient(180deg, rgba(10,25,47,0.9), rgba(5,13,28,0.95)); box-shadow: var(--helm-glow); }
+    /* 日曆格狀顯示（配色跟隨系統） */
+    .helm-calendar { border: 1px solid var(--helm-border); border-radius: 16px; overflow: hidden; background: var(--helm-panel-2); box-shadow: var(--helm-glow); }
     .helm-weekday { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 900;
-      letter-spacing: .3em; color: var(--helm-muted); background: rgba(34,211,238,0.06); border-bottom: 1px solid var(--helm-border); }
+      letter-spacing: .3em; color: var(--helm-muted); background: var(--helm-accent-soft); border-bottom: 1px solid var(--helm-border); }
     .helm-weekday > div { padding: 10px 0; }
-    .helm-weekday .wd-weekend { color: #fb7185; }
+    .helm-weekday .wd-weekend { color: #e11d48; }
     #calendarGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 6px; background: transparent; }
-    .calendar-cell, .calendar-blank { min-height: 88px; border-radius: 12px; border: 1px solid rgba(56,89,140,0.55); }
-    .calendar-blank { background: rgba(15,30,55,0.35); border-style: dashed; }
-    .calendar-cell { transition: all .18s; cursor: pointer; background: linear-gradient(165deg, rgba(21,45,82,0.92), rgba(9,22,44,0.95)); }
-    .calendar-cell:hover { transform: translateY(-2px); border-color: var(--helm-accent); box-shadow: 0 0 16px rgba(34,211,238,0.35); z-index: 10; }
-    .calendar-cell.cal-off { background: linear-gradient(165deg, rgba(10,20,40,0.9), rgba(5,11,24,0.95)); opacity: .82; }
-    .calendar-cell.cal-empty { background: linear-gradient(165deg, rgba(17,36,66,0.85), rgba(8,18,38,0.92)); }
-    .calendar-cell.cal-under { background: linear-gradient(165deg, rgba(80,24,42,0.75), rgba(35,12,28,0.92)); border-color: rgba(251,113,133,0.45); }
-    .calendar-cell.cal-ok { border-color: rgba(52,211,153,0.45); box-shadow: inset 0 0 14px rgba(52,211,153,0.08); }
+    .calendar-cell, .calendar-blank { min-height: 88px; border-radius: 12px; border: 1px solid var(--cal-border); }
+    .calendar-blank { background: var(--cal-blank); border-style: dashed; }
+    .calendar-cell { transition: all .18s; cursor: pointer; background: var(--cal-bg); }
+    .calendar-cell:hover { transform: translateY(-2px); border-color: var(--helm-accent); box-shadow: var(--helm-glow); z-index: 10; }
+    .calendar-cell.cal-off { background: var(--cal-off); opacity: .85; }
+    .calendar-cell.cal-empty { background: var(--cal-empty); }
+    .calendar-cell.cal-under { background: var(--cal-under); border-color: rgba(225,29,72,0.45); }
+    .calendar-cell.cal-ok { border-color: rgba(5,150,105,0.5); }
 
     /* 年度餘假 */
-    .leave-stat { background: var(--helm-panel-2); border: 1px solid var(--helm-border); border-radius: 16px; padding: 16px; box-shadow: var(--helm-glow); }
+    .leave-stat { background: var(--helm-panel-2); border: 1px solid var(--helm-border); border-radius: 16px; padding: 14px; }
     .leave-stat .ls-label { font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--helm-muted); }
-    .leave-stat .ls-value { font-size: 30px; font-weight: 900; color: #f0f9ff; line-height: 1.15; }
+    .leave-stat .ls-value { font-size: 26px; font-weight: 900; color: var(--helm-heading); line-height: 1.15; }
     .leave-stat .ls-sub { font-size: 11px; color: var(--helm-muted); }
-    .leave-bar { height: 12px; border-radius: 99px; background: rgba(30,58,95,0.8); border: 1px solid var(--helm-border); overflow: hidden; }
-    .leave-bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--helm-accent), #34d399);
-      box-shadow: 0 0 14px rgba(34,211,238,0.6); transition: width .4s ease; }
-    .leave-month { background: rgba(10,25,47,0.85); border: 1px solid rgba(56,89,140,0.55); border-radius: 12px; padding: 10px 12px; }
-    .leave-month.has-leave { border-color: rgba(251,146,60,0.55); box-shadow: inset 0 0 12px rgba(251,146,60,0.08); }
+    .leave-bar { height: 12px; border-radius: 99px; background: var(--bar-track); border: 1px solid var(--helm-border); overflow: hidden; }
+    .leave-bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--helm-accent), #10b981); transition: width .4s ease; }
+    .leave-month { background: var(--month-bg); border: 1px solid var(--cal-border); border-radius: 12px; padding: 10px 12px; }
+    .leave-month.has-leave { border-color: var(--helm-accent-2); }
+
+    /* 淺色系統時，把原深色 Tailwind 工具類對應成淺色 */
+    @media (prefers-color-scheme: light) {
+      body .bg-slate-900 { background-color: #f1f5f9; }
+      body .bg-slate-900\/50 { background-color: rgba(241,245,249,0.7); }
+      body .bg-slate-800 { background-color: #ffffff; }
+      body .bg-slate-800\/80 { background-color: rgba(255,255,255,0.92); }
+      body .bg-slate-700 { background-color: #e2e8f0; }
+      body .hover\:bg-slate-700:hover, body .hover\:bg-slate-800:hover { background-color: #e8eef6; }
+      body .hover\:bg-slate-600:hover { background-color: #cbd5e1; }
+      body .text-slate-100 { color: #0f172a; } body .text-slate-200 { color: #1e293b; }
+      body .text-slate-300 { color: #334155; } body .text-slate-400 { color: #64748b; }
+      body .text-slate-500 { color: #64748b; } body .text-slate-600 { color: #94a3b8; }
+      body .hover\:text-slate-200:hover { color: #0f172a; }
+      body .border-slate-500 { border-color: #94a3b8; } body .border-slate-600 { border-color: #cbd5e1; }
+      body .border-slate-700, body .border-slate-800 { border-color: #e2e8f0; }
+      body .bg-blue-900\/50 { background-color: #dbeafe; } body .bg-blue-900\/20 { background-color: #eff6ff; }
+      body .bg-emerald-900\/50, body .bg-emerald-900\/40 { background-color: #d1fae5; }
+      body .bg-amber-900\/50 { background-color: #fef3c7; } body .bg-amber-900\/60 { background-color: #fde68a; }
+      body .bg-amber-950\/40 { background-color: #fffbeb; }
+      body .bg-rose-900\/50 { background-color: #ffe4e6; } body .bg-rose-900\/60 { background-color: #fecdd3; }
+      body .bg-orange-950\/20 { background-color: #fff7ed; }
+      body .text-blue-300, body .text-blue-400 { color: #2563eb; }
+      body .text-emerald-300, body .text-emerald-400 { color: #059669; }
+      body .text-amber-200 { color: #92400e; }
+      body .text-amber-300, body .text-amber-400, body .text-amber-500 { color: #b45309; }
+      body .text-rose-300, body .text-rose-400 { color: #e11d48; }
+      body .text-orange-300, body .text-orange-400 { color: #c2410c; }
+      body .text-orange-200\/90 { color: #9a3412; }
+      body .text-purple-300 { color: #7c3aed; } body .text-cyan-300 { color: #0891b2; }
+      body .border-emerald-700, body .border-emerald-800 { border-color: #6ee7b7; }
+      body .border-amber-700 { border-color: #fcd34d; } body .border-blue-700 { border-color: #93c5fd; }
+      body .border-orange-900\/30, body .border-orange-900\/50 { border-color: #fed7aa; }
+    }
 
     @media (max-width: 900px) {
       .side-nav { inset: 0 0 auto 0; width: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 10px; overflow-x: auto; }
@@ -92,7 +139,7 @@
       .content-wrap { margin-left: 0; padding-top: 68px; }
       .calendar-cell, .calendar-blank { min-height: 72px; }
     }
-    
+
     #drawerOverlay, #dateSelectModalOverlay, #reassignModalOverlay { transition: opacity 0.3s ease; }
     #editDrawer { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
     .drawer-open #drawerOverlay { opacity: 1; pointer-events: auto; }
@@ -124,17 +171,17 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.8 左邊選單＋年度餘假版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.9 系統配色＋特休2/2週期版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
   <!-- 頂部導覽列 -->
-  <header class="text-white sticky top-0 z-40 shadow-lg" style="background:rgba(5,11,24,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--helm-border)">
+  <header class="sticky top-0 z-40 shadow-lg" style="background:var(--header-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--helm-border)">
     <div class="max-w-7xl mx-auto px-6 py-3 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.8 左邊選單＋年度餘假版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.9 系統配色＋特休2/2週期版</p>
         </div>
       </div>
       
@@ -325,40 +372,19 @@
     </section>
    </div><!-- /view-kpi -->
 
-   <!-- 年度餘假：與 KPI 請休假連動 -->
+   <!-- 年度餘假：特休每年 2/2 重新計算，與 KPI 請休假連動 -->
    <div id="view-leave" class="space-y-6 hidden">
      <section class="glass-card rounded-2xl p-6">
-       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-         <h2 class="text-lg font-extrabold text-slate-100">🏖️ 年度餘假</h2>
-         <div class="flex flex-wrap items-center gap-3">
-           <label class="text-[11px] font-bold text-slate-400">年度
-             <select id="leaveYearSelect" onchange="renderLeaveBalance()" class="ml-1 rounded-lg border border-slate-600 px-3 py-1.5 text-sm font-bold text-slate-200 bg-slate-900 outline-none cursor-pointer"></select>
-           </label>
-           <label class="text-[11px] font-bold text-slate-400">當年度特休總時數
-             <input id="annualLeaveTotalInput" type="number" min="0" step="0.5" placeholder="例如 120"
-               onchange="saveAnnualLeaveTotal()" class="ml-1 w-28 rounded-lg border border-slate-600 px-3 py-1.5 text-sm font-bold text-slate-100 bg-slate-900 outline-none focus:border-cyan-400">
-             <span class="text-slate-500">小時</span>
-           </label>
-         </div>
-       </div>
-       <p class="text-[11px] text-slate-400 leading-relaxed mb-5">
-         已用時數自動連動 KPI 各月工時紀錄中的請休假（請假／休假／特休計入；病假、事假不扣特休，另列於下方明細）。
-         尚未匯入工時的月份以 0 小時計。特休總時數輸入後自動儲存，登入狀態下會同步到雲端。
+       <h2 class="text-lg font-extrabold mb-2" style="color:var(--helm-heading)">🏖️ 年度餘假</h2>
+       <p class="text-[11px] leading-relaxed mb-6" style="color:var(--helm-muted)">
+         特休每年 <strong>2 月 2 日</strong>重新計算，週期為當年 2/2 至隔年 2/1。
+         已用時數自動連動 KPI 各月工時紀錄中的請休假：請假／休假／特休扣特休，病假、事假不扣（另列明細）。
+         尚未匯入工時的月份以 0 小時計。各週期特休總時數分別輸入，輸入後自動儲存，登入狀態下同步雲端。
        </p>
-       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-         <div class="leave-stat"><div class="ls-label">特休總時數</div><div class="ls-value" id="leaveTotalValue">—</div><div class="ls-sub" id="leaveTotalDays"></div></div>
-         <div class="leave-stat"><div class="ls-label">已用請休假</div><div class="ls-value" style="color:#fdba74" id="leaveUsedValue">0h</div><div class="ls-sub" id="leaveUsedDays"></div></div>
-         <div class="leave-stat"><div class="ls-label">剩餘時數</div><div class="ls-value" style="color:#6ee7b7" id="leaveRemainValue">—</div><div class="ls-sub" id="leaveRemainDays"></div></div>
-         <div class="leave-stat"><div class="ls-label">使用率</div><div class="ls-value" style="color:#67e8f9" id="leaveRateValue">—</div><div class="ls-sub" id="leaveSickNote"></div></div>
+       <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+         <div id="leavePeriodCurrent"></div>
+         <div id="leavePeriodNext"></div>
        </div>
-       <div class="leave-bar mb-2"><div id="leaveProgressBar" style="width:0%"></div></div>
-       <div class="text-[10px] text-slate-500 mb-6" id="leaveProgressNote">先輸入當年度特休總時數，即可看到剩餘額度。</div>
-
-       <h3 class="text-sm font-extrabold text-slate-200 mb-3">各月已用請休假</h3>
-       <div id="leaveMonthlyGrid" class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6"></div>
-
-       <h3 class="text-sm font-extrabold text-slate-200 mb-3">請休假明細</h3>
-       <div id="leaveDetailList" class="space-y-1.5 text-[11px]"></div>
      </section>
    </div>
 
@@ -722,7 +748,6 @@
 
     window.onload = function() {
       initYearSelect();
-      initLeaveYearSelect();
       onDateSelectChange();
     };
 
@@ -1939,9 +1964,6 @@ ${deductSection}
         const title = document.getElementById("mainViewTitle");
         if (view === "leave") {
             if (title) title.textContent = "年度餘假";
-            const kpiYear = document.getElementById("yearSelect");
-            const leaveYear = document.getElementById("leaveYearSelect");
-            if (kpiYear && leaveYear && kpiYear.value) leaveYear.value = kpiYear.value;
             window.renderLeaveBalance();
         } else if (view === "placeholder") {
             if (title) title.textContent = placeholderName || "待新增功能";
@@ -1953,16 +1975,12 @@ ${deductSection}
         window.scrollTo({ top: 0 });
     };
 
-    // --- 年度餘假：連動 KPI 各月請休假 ---
-    function initLeaveYearSelect() {
-        const sel = document.getElementById("leaveYearSelect");
-        if (!sel) return;
-        const currentYear = new Date().getFullYear();
-        let html = "";
-        for (let y = 2025; y <= 2035; y++) {
-            html += `<option value="${y}" ${y === currentYear ? "selected" : ""}>${y} 年</option>`;
-        }
-        sel.innerHTML = html;
+    // --- 年度餘假：特休每年 2/2 重新計算，連動 KPI 請休假 ---
+    // 週期：startYear/2/2 ～ (startYear+1)/2/1；本年度依今天日期決定，下年度為其後一期
+    function currentLeavePeriodStartYear(now) {
+        const d = now || new Date();
+        const resetThisYear = new Date(d.getFullYear(), 1, 2);
+        return d >= resetThisYear ? d.getFullYear() : d.getFullYear() - 1;
     }
 
     function fmtLeaveHours(v) { return String(parseFloat((Math.round(v * 10) / 10).toFixed(1))); }
@@ -1978,10 +1996,8 @@ ${deductSection}
         return (fromLocal !== null && fromLocal !== "") ? parseFloat(fromLocal) : null;
     }
 
-    window.saveAnnualLeaveTotal = function() {
-        const year = document.getElementById("leaveYearSelect").value;
-        const raw = document.getElementById("annualLeaveTotalInput").value;
-        const val = raw === "" ? null : parseFloat(raw);
+    window.saveAnnualLeaveTotal = function(year, raw) {
+        const val = (raw === "" || raw === null || raw === undefined) ? null : parseFloat(raw);
         if (!window.cloudData.globalSettings) window.cloudData.globalSettings = { projects: [] };
         if (!window.cloudData.globalSettings.annualLeave) window.cloudData.globalSettings.annualLeave = {};
         if (val === null || isNaN(val)) {
@@ -2026,63 +2042,90 @@ ${deductSection}
         return entries;
     }
 
-    window.renderLeaveBalance = function() {
-        const yearSel = document.getElementById("leaveYearSelect");
-        if (!yearSel || !yearSel.value) return;
-        const year = yearSel.value;
-        const total = getAnnualLeaveTotal(year);
-        const input = document.getElementById("annualLeaveTotalInput");
-        if (input && document.activeElement !== input) input.value = (total === null || isNaN(total)) ? "" : total;
-
-        const monthly = [];
-        const allEntries = [];
-        let usedAnnual = 0, usedSick = 0;
-        for (let m = 1; m <= 12; m++) {
-            const ym = year + "-" + String(m).padStart(2, "0");
-            const entries = collectMonthLeave(ym);
-            let mAnnual = 0, mSick = 0;
-            entries.forEach(e => { if (e.kind === "annual") mAnnual += e.hours; else mSick += e.hours; });
-            monthly.push({ month: m, annual: mAnnual, sick: mSick });
-            usedAnnual += mAnnual; usedSick += mSick;
-            allEntries.push(...entries);
+    // 某特休週期內的請休假（2/2 起、隔年 2/1 止，含起訖日）
+    function collectLeavePeriod(startYear) {
+        const from = new Date(startYear, 1, 2);
+        const to = new Date(startYear + 1, 1, 1);
+        const buckets = [];
+        const entries = [];
+        for (let i = 0; i <= 12; i++) {
+            const d = new Date(startYear, 1 + i, 1);
+            const ym = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+            const label = i === 12 ? (d.getFullYear() + "/2/1止") : (d.getFullYear() + "/" + (d.getMonth() + 1));
+            let annual = 0, sick = 0;
+            collectMonthLeave(ym).forEach(e => {
+                const day = parseInt(e.mmdd.slice(2, 4), 10);
+                const date = new Date(d.getFullYear(), d.getMonth(), day);
+                if (date < from || date > to) return;
+                entries.push(e);
+                if (e.kind === "annual") annual += e.hours; else sick += e.hours;
+            });
+            buckets.push({ label, annual, sick });
         }
+        entries.sort((a, b) => (a.ym + a.mmdd).localeCompare(b.ym + b.mmdd));
+        return { buckets, entries };
+    }
 
+    function renderLeavePeriod(elId, label, startYear) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const total = getAnnualLeaveTotal(startYear);
         const hasTotal = (total !== null && !isNaN(total));
+        const { buckets, entries } = collectLeavePeriod(startYear);
+        let usedAnnual = 0, usedSick = 0;
+        entries.forEach(e => { if (e.kind === "annual") usedAnnual += e.hours; else usedSick += e.hours; });
         const remain = hasTotal ? total - usedAnnual : null;
         const rate = (hasTotal && total > 0) ? (usedAnnual / total) * 100 : null;
 
-        document.getElementById("leaveTotalValue").textContent = hasTotal ? fmtLeaveHours(total) + "h" : "—";
-        document.getElementById("leaveTotalDays").textContent = hasTotal ? "約 " + fmtLeaveHours(total / 8) + " 天" : "尚未輸入";
-        document.getElementById("leaveUsedValue").textContent = fmtLeaveHours(usedAnnual) + "h";
-        document.getElementById("leaveUsedDays").textContent = "約 " + fmtLeaveHours(usedAnnual / 8) + " 天";
-        document.getElementById("leaveRemainValue").textContent = hasTotal ? fmtLeaveHours(remain) + "h" : "—";
-        document.getElementById("leaveRemainDays").textContent = hasTotal ? "約 " + fmtLeaveHours(remain / 8) + " 天" : "輸入總時數後計算";
-        document.getElementById("leaveRateValue").textContent = rate === null ? "—" : rate.toFixed(1) + "%";
-        document.getElementById("leaveSickNote").textContent = usedSick > 0 ? "病假/事假另計 " + fmtLeaveHours(usedSick) + "h（不扣特休）" : "";
-        document.getElementById("leaveProgressBar").style.width = rate === null ? "0%" : Math.min(100, Math.max(0, rate)) + "%";
-        document.getElementById("leaveProgressNote").textContent = hasTotal
-            ? year + " 年特休 " + fmtLeaveHours(total) + "h，已用 " + fmtLeaveHours(usedAnnual) + "h，剩餘 " + fmtLeaveHours(remain) + "h。"
-            : "先輸入 " + year + " 年特休總時數，即可看到剩餘額度。";
-
-        document.getElementById("leaveMonthlyGrid").innerHTML = monthly.map(x =>
+        const monthlyHtml = buckets.map(x =>
             `<div class="leave-month ${x.annual > 0 ? "has-leave" : ""}">
-               <div class="text-[10px] font-bold text-slate-500">${x.month} 月</div>
-               <div class="text-base font-black ${x.annual > 0 ? "text-orange-300" : "text-slate-500"}">${fmtLeaveHours(x.annual)}h</div>
-               ${x.sick > 0 ? `<div class="text-[9px] text-slate-500">病/事假 ${fmtLeaveHours(x.sick)}h</div>` : ""}
+               <div class="text-[10px] font-bold" style="color:var(--helm-muted)">${x.label}</div>
+               <div class="text-base font-black" style="color:${x.annual > 0 ? "var(--helm-accent-2)" : "var(--helm-muted)"}">${fmtLeaveHours(x.annual)}h</div>
+               ${x.sick > 0 ? `<div class="text-[9px]" style="color:var(--helm-muted)">病/事假 ${fmtLeaveHours(x.sick)}h</div>` : ""}
              </div>`).join("");
 
-        const detailEl = document.getElementById("leaveDetailList");
-        if (allEntries.length === 0) {
-            detailEl.innerHTML = '<div class="text-slate-500 border border-dashed border-slate-700 rounded-lg py-3 text-center">本年度尚無請休假紀錄（或各月工時尚未匯入 KPI）。</div>';
-        } else {
-            detailEl.innerHTML = allEntries.map(e =>
-                `<div class="flex items-center gap-3 bg-slate-900/60 border border-slate-700/70 rounded-lg px-3 py-2">
-                   <span class="font-mono font-bold text-cyan-300 w-14 flex-none">${parseInt(e.mmdd.slice(0, 2), 10)}/${e.mmdd.slice(2, 4)}</span>
-                   <span class="flex-1 truncate text-slate-300">${escapeLeaveHtml(e.task)}</span>
-                   <span class="text-[9px] font-bold ${e.kind === "annual" ? "text-orange-300" : "text-slate-500"}">${e.kind === "annual" ? "扣特休" : "不扣特休"}</span>
-                   <span class="font-black text-slate-100 w-14 text-right">${fmtLeaveHours(e.hours)}h</span>
+        const detailHtml = entries.length === 0
+            ? '<div class="text-[11px] border border-dashed rounded-lg py-3 text-center" style="color:var(--helm-muted);border-color:var(--helm-border)">此週期尚無請休假紀錄（或各月工時尚未匯入 KPI）。</div>'
+            : entries.map(e =>
+                `<div class="flex items-center gap-3 rounded-lg px-3 py-2 text-[11px]" style="background:var(--helm-panel-2);border:1px solid var(--helm-border)">
+                   <span class="font-mono font-bold w-24 flex-none" style="color:var(--helm-accent)">${e.ym.slice(0, 4)}/${parseInt(e.mmdd.slice(0, 2), 10)}/${e.mmdd.slice(2, 4)}</span>
+                   <span class="flex-1 truncate">${escapeLeaveHtml(e.task)}</span>
+                   <span class="text-[9px] font-bold" style="color:${e.kind === "annual" ? "var(--helm-accent-2)" : "var(--helm-muted)"}">${e.kind === "annual" ? "扣特休" : "不扣特休"}</span>
+                   <span class="font-black w-14 text-right">${fmtLeaveHours(e.hours)}h</span>
                  </div>`).join("");
-        }
+
+        el.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold" style="color:var(--helm-heading)">${label}</h3>
+              <p class="text-[11px]" style="color:var(--helm-muted)">${startYear}/2/2 ～ ${startYear + 1}/2/1</p>
+            </div>
+            <label class="text-[11px] font-bold" style="color:var(--helm-muted)">特休總時數
+              <input type="number" min="0" step="0.5" placeholder="例如 120" value="${hasTotal ? total : ""}"
+                onchange="saveAnnualLeaveTotal(${startYear}, this.value)"
+                class="ml-1 w-24 rounded-lg px-3 py-1.5 text-sm font-bold outline-none"
+                style="background:var(--helm-panel-2);border:1px solid var(--helm-border);color:var(--helm-heading)">
+              小時</label>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="leave-stat"><div class="ls-label">特休總時數</div><div class="ls-value">${hasTotal ? fmtLeaveHours(total) + "h" : "—"}</div><div class="ls-sub">${hasTotal ? "約 " + fmtLeaveHours(total / 8) + " 天" : "尚未輸入"}</div></div>
+            <div class="leave-stat"><div class="ls-label">已用請休假</div><div class="ls-value" style="color:var(--helm-accent-2)">${fmtLeaveHours(usedAnnual)}h</div><div class="ls-sub">約 ${fmtLeaveHours(usedAnnual / 8)} 天${usedSick > 0 ? "；病/事假另計 " + fmtLeaveHours(usedSick) + "h" : ""}</div></div>
+            <div class="leave-stat"><div class="ls-label">剩餘時數</div><div class="ls-value" style="color:#059669">${hasTotal ? fmtLeaveHours(remain) + "h" : "—"}</div><div class="ls-sub">${hasTotal ? "約 " + fmtLeaveHours(remain / 8) + " 天" : "輸入總時數後計算"}</div></div>
+            <div class="leave-stat"><div class="ls-label">使用率</div><div class="ls-value" style="color:var(--helm-accent)">${rate === null ? "—" : rate.toFixed(1) + "%"}</div><div class="ls-sub">${hasTotal ? startYear + " 年度週期" : ""}</div></div>
+          </div>
+          <div class="leave-bar mb-5"><div style="width:${rate === null ? 0 : Math.min(100, Math.max(0, rate))}%"></div></div>
+          <h4 class="text-xs font-extrabold mb-2" style="color:var(--helm-heading)">各月已用請休假</h4>
+          <div class="grid grid-cols-4 gap-2 mb-5">${monthlyHtml}</div>
+          <h4 class="text-xs font-extrabold mb-2" style="color:var(--helm-heading)">請休假明細</h4>
+          <div class="space-y-1.5 max-h-72 overflow-y-auto pr-1">${detailHtml}</div>`;
+    }
+
+    window.renderLeaveBalance = function() {
+        const view = document.getElementById("view-leave");
+        if (!view || view.classList.contains("hidden")) return;
+        const startYear = currentLeavePeriodStartYear();
+        renderLeavePeriod("leavePeriodCurrent", "本年度特休", startYear);
+        renderLeavePeriod("leavePeriodNext", "下年度特休", startYear + 1);
     };
   </script>
 </body>
