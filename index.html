@@ -12,14 +12,14 @@
     /* 系統配色：跟隨 prefers-color-scheme，淺色為預設、系統深色時自動變深 */
     :root {
       color-scheme: light dark;
-      --helm-bg: #e9eef5; --helm-panel: #ffffff; --helm-panel-2: #f8fafc;
-      --helm-text: #1e293b; --helm-heading: #0f172a; --helm-muted: #475569;
-      --helm-accent: #0e7490; --helm-accent-2: #ea580c; --helm-accent-soft: rgba(8,145,178,0.10);
-      --helm-border: #b8c6da; --helm-glow: 0 1px 4px rgba(15,23,42,0.12);
-      --side-bg: linear-gradient(180deg, #ffffff, #f1f5f9); --header-bg: rgba(255,255,255,0.92);
-      --nav-text: #475569; --nav-active-bg: linear-gradient(90deg, rgba(8,145,178,0.14), rgba(8,145,178,0.03));
-      --cal-bg: #ffffff; --cal-off: #f1f5f9; --cal-empty: #f8fafc; --cal-under: #fff1f2; --cal-blank: #f8fafc;
-      --cal-border: #b8c6da; --month-bg: #f8fafc; --bar-track: #e2e8f0;
+      --helm-bg: #e6f2e1; --helm-panel: #ffffff; --helm-panel-2: #f4f8f1;
+      --helm-text: #2f3a33; --helm-heading: #1e2b22; --helm-muted: #54665a;
+      --helm-accent: #1a6b42; --helm-accent-2: #c65d4e; --helm-accent-soft: rgba(111,207,151,0.18);
+      --helm-border: #cfe0cb; --helm-glow: 0 2px 10px rgba(63,104,72,0.10);
+      --side-bg: linear-gradient(180deg, #ffffff, #eef6ea); --header-bg: rgba(255,255,255,0.92);
+      --nav-text: #4c5f52; --nav-active-bg: linear-gradient(90deg, rgba(111,207,151,0.30), rgba(111,207,151,0.08));
+      --cal-bg: #ffffff; --cal-off: #eef4ea; --cal-empty: #f7faf4; --cal-under: #fbe9e4; --cal-blank: #f2f7ee;
+      --cal-border: #cfe0cb; --month-bg: #f4f8f1; --bar-track: #dcead6;
       --side-w: 232px;
     }
     @media (prefers-color-scheme: dark) {
@@ -99,48 +99,57 @@
 
     /* 淺色系統時，把原深色 Tailwind 工具類對應成淺色 */
     @media (prefers-color-scheme: light) {
-      body .bg-slate-900 { background-color: #eef2f7; }
-      body .bg-slate-900\/50 { background-color: rgba(241,245,249,0.7); }
+      body .bg-slate-900 { background-color: #f4f8f1; }
+      body .bg-slate-900\/50 { background-color: rgba(244,248,241,0.75); } body .bg-slate-900\/40 { background-color: #ffffff; }
       body .bg-slate-800 { background-color: #ffffff; }
       body .bg-slate-800\/80 { background-color: rgba(255,255,255,0.92); }
-      body .bg-slate-700 { background-color: #dde6f2; } body .bg-slate-600 { background-color: #cbd5e1; }
-      body .hover\:bg-slate-700:hover, body .hover\:bg-slate-800:hover { background-color: #e8eef6; }
-      body .hover\:bg-slate-600:hover { background-color: #cbd5e1; }
-      body .text-slate-100 { color: #0f172a; } body .text-slate-200 { color: #1e293b; }
-      body .text-slate-300 { color: #334155; } body .text-slate-400 { color: #475569; }
-      body .text-slate-500 { color: #475569; } body .text-slate-600 { color: #64748b; }
-      body .hover\:text-slate-200:hover { color: #0f172a; }
-      body .border-slate-500 { border-color: #94a3b8; } body .border-slate-600 { border-color: #a8bdd6; }
-      body .border-slate-700, body .border-slate-800, body .border-slate-800\/80 { border-color: #c3d0e2; }
-      body .bg-blue-900\/50 { background-color: #dbeafe; } body .bg-blue-900\/20 { background-color: #eff6ff; }
-      body .bg-emerald-900\/50, body .bg-emerald-900\/40 { background-color: #d1fae5; }
-      body .bg-amber-900\/50 { background-color: #fef3c7; } body .bg-amber-900\/60 { background-color: #fde68a; }
-      body .bg-amber-950\/40 { background-color: #fffbeb; }
-      body .bg-rose-900\/50 { background-color: #ffe4e6; } body .bg-rose-900\/60 { background-color: #fecdd3; }
-      body .bg-orange-950\/20 { background-color: #fff7ed; }
-      body .text-blue-300, body .text-blue-400, body .text-blue-500 { color: #1d4ed8; }
-      body .text-emerald-300, body .text-emerald-400 { color: #047857; }
-      body .text-amber-200 { color: #92400e; }
-      body .text-amber-300, body .text-amber-400, body .text-amber-500, body .text-amber-400\/80 { color: #92400e; }
-      body .text-rose-300, body .text-rose-400, body .text-rose-500\/80 { color: #be123c; }
-      body .text-orange-200, body .text-orange-300, body .text-orange-400, body .text-orange-500\/70 { color: #9a3412; }
-      body .text-orange-200\/90 { color: #9a3412; }
-      body .text-purple-300 { color: #6d28d9; } body .text-cyan-300 { color: #0e7490; }
-      body .border-emerald-700, body .border-emerald-800 { border-color: #6ee7b7; }
-      body .border-amber-700 { border-color: #fcd34d; } body .border-blue-700 { border-color: #93c5fd; }
-      body .border-orange-900\/30, body .border-orange-900\/50 { border-color: #fed7aa; }
-      body .text-white { color: #0f172a; }
+      body .bg-slate-700 { background-color: #e0edda; } body .bg-slate-600 { background-color: #c9dec2; }
+      body .hover\:bg-slate-700:hover, body .hover\:bg-slate-800:hover { background-color: #eaf3e4; }
+      body .hover\:bg-slate-600:hover { background-color: #c9dec2; }
+      body .text-slate-100 { color: #1e2b22; } body .text-slate-200 { color: #2f3a33; }
+      body .text-slate-300 { color: #3c4c41; } body .text-slate-400 { color: #54665a; }
+      body .text-slate-500 { color: #54665a; } body .text-slate-600 { color: #6d8172; }
+      body .hover\:text-slate-200:hover { color: #1e2b22; }
+      body .border-slate-500 { border-color: #9db89a; } body .border-slate-600 { border-color: #b7d0b0; }
+      body .border-slate-700, body .border-slate-800, body .border-slate-800\/80 { border-color: #d3e4cd; }
+      body .bg-blue-900\/50 { background-color: #dcecfb; } body .bg-blue-900\/20 { background-color: #eef5fd; }
+      body .bg-emerald-900\/50, body .bg-emerald-900\/40 { background-color: #dcf0df; }
+      body .bg-amber-900\/50 { background-color: #fdf0d0; } body .bg-amber-900\/60 { background-color: #fbe3a6; }
+      body .bg-amber-950\/40 { background-color: #fef9ec; }
+      body .bg-rose-900\/50 { background-color: #fbe3de; } body .bg-rose-900\/60 { background-color: #f8cfc7; }
+      body .bg-orange-950\/20 { background-color: #fdf6ea; }
+      body .text-blue-300, body .text-blue-400, body .text-blue-500 { color: #2b5ea7; }
+      body .text-emerald-300, body .text-emerald-400 { color: #1a6b42; }
+      body .text-amber-200 { color: #8a5a00; }
+      body .text-amber-300, body .text-amber-400, body .text-amber-500, body .text-amber-400\/80 { color: #8a5a00; }
+      body .text-rose-300, body .text-rose-400, body .text-rose-500\/80 { color: #b23a2e; }
+      body .text-orange-200, body .text-orange-300, body .text-orange-400, body .text-orange-500\/70 { color: #8a5a1d; }
+      body .text-orange-200\/90 { color: #5a4632; }
+      body .text-purple-300 { color: #6b4fa1; } body .text-cyan-300 { color: #1f7a6d; }
+      body .border-emerald-700, body .border-emerald-800 { border-color: #9fd3ae; }
+      body .border-amber-700 { border-color: #ecc97e; } body .border-blue-700 { border-color: #a8c8ec; }
+      body .border-orange-900\/30, body .border-orange-900\/50 { border-color: #ecd9b8; }
+      body .text-white { color: #1e2b22; }
       body .bg-blue-600.text-white, body .bg-blue-500.text-white, body .bg-emerald-600.text-white,
       body .bg-emerald-500.text-white, body .bg-gradient-to-r.text-white,
       body .hover\:bg-blue-600:hover.text-white { color: #ffffff; }
-      body .hover\:text-white:hover { color: #0f172a; }
+      body .hover\:text-white:hover { color: #1e2b22; }
       body .hover\:bg-blue-600:hover, body .hover\:bg-emerald-500:hover { color: #ffffff; }
-      body .bg-rose-900 { background-color: #ffe4e6; } body .bg-emerald-900, body .bg-emerald-900\/60 { background-color: #d1fae5; }
-      body .bg-blue-900 { background-color: #dbeafe; } body .bg-orange-900 { background-color: #ffedd5; }
-      body .placeholder-slate-600::placeholder { color: #64748b; }
-      body input.bg-slate-900, body select.bg-slate-900, body textarea.bg-slate-900 { background-color: #ffffff; border-color: #94a3b8; }
-      body .border-rose-800 { border-color: #fda4af; } body .border-rose-500\/50 { border-color: #fb7185; }
+      body .bg-rose-900 { background-color: #fbe3de; } body .bg-emerald-900, body .bg-emerald-900\/60 { background-color: #dcf0df; }
+      body .bg-blue-900 { background-color: #dcecfb; } body .bg-orange-900 { background-color: #fdeed3; }
+      body .placeholder-slate-600::placeholder { color: #7d8f80; }
+      body input.bg-slate-900, body select.bg-slate-900, body textarea.bg-slate-900 { background-color: #ffffff; border-color: #b7d0b0; }
+      body .border-rose-800 { border-color: #eeb3a8; } body .border-rose-500\/50 { border-color: #e08a7a; }
+      body .bg-blue-600, body .bg-emerald-600 { background-color: #1a7a49; }
+      body .hover\:bg-blue-500:hover, body .hover\:bg-emerald-500:hover { background-color: #27a065; }
+      body .bg-blue-500 { background-color: #5b9bd5; } body .bg-emerald-500 { background-color: #3fa46a; }
+      body .bg-gradient-to-r { background-image: linear-gradient(90deg, #2e9e63, #5b9bd5); }
+      body .border-blue-500, body .border-blue-500\/50, body .border-blue-400\/50 { border-color: #a8c8ec; }
+      body .border-emerald-500, body .border-emerald-400\/50 { border-color: #9fd3ae; }
     }
+    .glass-card { border-radius: 20px; }
+    body .rounded-xl { border-radius: 18px; }
+    body .rounded-lg { border-radius: 14px; }
 
     @media (max-width: 900px) {
       .side-nav { inset: 0 0 auto 0; width: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 10px; overflow-x: auto; }
@@ -170,7 +179,7 @@
     <div class="side-brand">
       <div class="helm-orbit"><i></i></div>
       <div class="brand-text">
-        <h1>HELM 舵台</h1>
+        <h1>程曦逼我用AI</h1>
         <p>WORK CONSOLE</p>
       </div>
     </div>
@@ -183,7 +192,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.12 可讀性配色版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.13 薄荷柔和配色版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -193,7 +202,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.12 可讀性配色版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.13 薄荷柔和配色版</p>
         </div>
       </div>
       
