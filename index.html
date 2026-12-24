@@ -895,9 +895,13 @@
       try {
         const proxyData = await window.proxyLoad(interactive);
         if (proxyData && proxyData.cloudData) { window.applyCloudData(proxyData); console.log('☁️ 已從代理載入資料'); return; }
-        if (proxyData === null && !window.currentUser) { window.cloudLoaded = true; const b=document.getElementById('syncBtn'); if (b) { b.classList.remove('hidden'); b.classList.add('flex'); } return; }
+        if (proxyData === null && (!window.currentUser || !window.driveToken)) {
+          if (interactive && !confirm('代理尚無資料（第一次使用）。\n按「確定」以目前頁面資料建立雲端資料；按「取消」先不建立。\n（舊 Drive 資料不會被刪除）')) return;
+          window.cloudLoaded = true; const b=document.getElementById('syncBtn');
+          if (b) { b.classList.remove('hidden'); b.classList.add('flex'); } return; }
       } catch(e) {
         if (e.message === 'bad-password' && interactive) { alert('密碼錯誤，請再點一次儲存雲端重新輸入'); return; }
+        if (interactive && e.message !== 'no-password') { alert('代理載入失敗：' + e.message); return; }
         { const b=document.getElementById('syncBtn'); if (b && !window.cloudLoaded) { b.classList.remove('hidden'); b.classList.add('flex'); b.innerHTML = `<span>🔑 點此輸入密碼載入資料</span>`; } return; }
         console.warn('代理載入失敗，改走 Drive 直連', e);
       }
