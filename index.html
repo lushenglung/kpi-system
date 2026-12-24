@@ -171,7 +171,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.10 手動已用＋儲存雲端檢查版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.11 Google Drive 儲存版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -181,7 +181,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.10 手動已用＋儲存雲端檢查版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.11 Google Drive 儲存版</p>
         </div>
       </div>
       
@@ -549,13 +549,31 @@
       if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); } if(!r.ok) throw new Error('Drive 讀取失敗 '+r.status);
       return await r.json();
     };
-    window.saveToCloud = async function(payload){
-      if(window.driveToken){
-        try { await window.driveSave(payload); console.log('☁️ Drive 同步成功'); return 'drive'; }
-        catch(e){ console.warn('Drive 同步失敗，退回 Firebase', e); }
+    window.cloudLoaded = false;
+    window.ensureDriveToken = async function(){
+      if (window.driveToken) return true;
+      const result = await signInWithPopup(auth, provider);
+      const cred = GoogleAuthProvider.credentialFromResult(result);
+      if (cred && cred.accessToken) {
+        window.driveToken = cred.accessToken;
+        sessionStorage.setItem('kpi_drive_token', cred.accessToken);
+        return true;
       }
-      await window.firebaseSetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid), payload);
-      return 'firebase';
+      return false;
+    };
+    window.saveToCloud = async function(payload, interactive){
+      if (!window.driveToken) {
+        if (!interactive) throw new Error('Drive 授權已過期');
+        await window.ensureDriveToken();
+      }
+      try {
+        await window.driveSave(payload);
+      } catch(e) {
+        if (interactive && !window.driveToken) { await window.ensureDriveToken(); await window.driveSave(payload); }
+        else throw e;
+      }
+      console.log('☁️ Google Drive 同步成功');
+      return 'drive';
     };
 
     window.firebaseDB = db;
@@ -608,40 +626,55 @@
     window.manualSync = async function() {
       if (!window.currentUser) return alert("請先登入 Google 帳號！");
       const btn = document.getElementById('syncBtn');
-      const originalText = btn.innerHTML;
-      btn.innerHTML = `<span>⏳ 儲存中...</span>`;
       btn.disabled = true;
-
       try {
-        window.autoSaveCloudData();
-        const payload = { cloudData: window.cloudData, timestamp: Date.now() };
-        const savedTo = await window.saveToCloud(payload);
-        btn.innerHTML = savedTo === 'drive' ? `✅ 已存 Drive` : `✅ 已存 Firebase（Drive 權限過期，請重新登入）`;
+        if (!window.cloudLoaded) {
+          btn.innerHTML = `<span>⏳ 授權並載入 Drive 資料...</span>`;
+          await window.ensureDriveToken();
+          await window.loadFromCloud();
+          btn.innerHTML = window.cloudLoaded ? `<span>✅ 已載入 Drive 資料</span>` : `<span>⚠️ 載入失敗，請再點一次</span>`;
+        } else {
+          btn.innerHTML = `<span>⏳ 儲存中...</span>`;
+          window.autoSaveCloudData();
+          const payload = { cloudData: window.cloudData, timestamp: Date.now() };
+          try { localStorage.setItem('kpi_local_backup', JSON.stringify(payload)); } catch(e) {}
+          await window.saveToCloud(payload, true);
+          btn.innerHTML = `<span>✅ 已存 Google Drive</span>`;
+        }
         btn.classList.remove('bg-emerald-600'); btn.classList.add('bg-blue-600');
-        setTimeout(() => { 
-            btn.innerHTML = originalText; 
+        setTimeout(() => {
+            btn.innerHTML = `<span>☁️</span> 儲存雲端`;
             btn.classList.add('bg-emerald-600'); btn.classList.remove('bg-blue-600');
             btn.disabled = false;
-        }, 3500);
+        }, 3000);
       } catch (e) {
-        alert("儲存失敗：" + e.message);
-        btn.innerHTML = originalText; btn.disabled = false;
+        alert("儲存失敗：" + e.message + "\n資料已先備份在本機瀏覽器，請確認網路後再按一次「儲存雲端」。");
+        btn.innerHTML = `<span>☁️</span> 儲存雲端`; btn.disabled = false;
       }
     }
 
     window.silentSyncToCloud = async function() {
-        if (!window.currentUser) { console.warn("未登入，資料僅存於本機記憶體，關閉頁面將消失"); return; }
-        if (!window.firebaseDB || !window.firebaseDoc || !window.firebaseSetDoc) return;
+        if (!window.currentUser || !window.cloudLoaded) { console.warn("未登入或雲端資料未載入，暫不背景同步"); return; }
         window.autoSaveCloudData();
         const payload = { cloudData: window.cloudData, timestamp: Date.now() };
+        try { localStorage.setItem('kpi_local_backup', JSON.stringify(payload)); } catch(e) {}
         try {
-            await window.saveToCloud(payload);
-            console.log("☁️ 雲端背景同步成功！");
-        } catch (e) { console.error("背景儲存失敗", e); alert("⚠️ 雲端同步失敗，資料可能未存檔！\n原因：" + e.message + "\n請確認網路後按「☁️ 儲存雲端」重試。"); }
+            await window.saveToCloud(payload, false);
+            console.log("☁️ Google Drive 背景同步成功！");
+        } catch (e) {
+            console.warn("背景同步失敗（Drive 授權可能過期），資料已備份本機", e);
+            const btn = document.getElementById('syncBtn');
+            if (btn) btn.innerHTML = `<span>⚠️ 尚未同步，點此儲存</span>`;
+        }
     }
 
     window.loadFromCloud = async function() {
       if (!window.currentUser) return;
+      if (!window.driveToken) {
+        const btn = document.getElementById('syncBtn');
+        if (btn && !window.cloudLoaded) btn.innerHTML = `<span>🔑 點此授權 Drive 載入資料</span>`;
+        return;
+      }
       if (window.driveToken) {
         try {
           const driveData = await window.driveLoad();
@@ -669,6 +702,7 @@
               b2.textContent = window.kpiTemplateFileName;
             }
             window.restoreMonthData();
+            window.cloudLoaded = true;
             console.log('☁️ 已從 Google Drive 載入資料');
             return;
           }
@@ -701,12 +735,14 @@
               b2.textContent = window.kpiTemplateFileName;
           }
           window.restoreMonthData();
+          window.cloudLoaded = true;
           if (window.driveToken) {
             try { await window.driveSave({ cloudData: window.cloudData, timestamp: Date.now() }); console.log('☁️ 已將 Firebase 資料搬移到 Google Drive'); }
             catch(e) { console.warn('搬移 Drive 失敗（Drive API 可能尚未啟用）', e); }
           }
         }
-      } catch (e) { console.error("雲端讀取失敗", e); }
+        if (!docSnap.exists() && window.driveToken) window.cloudLoaded = true;
+      } catch (e) { console.error("雲端讀取失敗", e); if (window.driveToken) window.cloudLoaded = true; else { const btn=document.getElementById('syncBtn'); if (btn) btn.innerHTML = `<span>🔑 點此授權 Drive 載入資料</span>`; } }
     }
   </script>
 
