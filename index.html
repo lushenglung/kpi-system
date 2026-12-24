@@ -312,7 +312,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.19 按鈕放大版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.20 免授權代理版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -322,7 +322,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.19 按鈕放大版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.20 免授權代理版</p>
         </div>
       </div>
       
@@ -725,6 +725,54 @@
       return await r.json();
     };
     window.cloudLoaded = false;
+    const PROXY_URL = 'https://script.google.com/macros/s/AKfycbxIa5-IM050kspdwuqTCg8yF6UqKWXygBwFhudwnBMkopbN3p0qCezm2NmC6SFk-5fM/exec';
+    window.getProxyPw = function(interactive){
+      let pw = null;
+      try { pw = localStorage.getItem('kpi_proxy_pw'); } catch(e) {}
+      if (!pw && interactive) {
+        pw = prompt('請輸入 KPI 資料密碼（第一次在此裝置開啟才需要，之後會記住）');
+        if (pw) { try { localStorage.setItem('kpi_proxy_pw', pw); } catch(e) {} }
+      }
+      return pw;
+    };
+    window.proxyLoad = async function(interactive){
+      const pw = window.getProxyPw(interactive);
+      if (!pw) throw new Error('no-password');
+      const r = await fetch(PROXY_URL + '?pw=' + encodeURIComponent(pw));
+      const j = await r.json();
+      if (!j.ok) { if (j.error === 'bad-password') { try { localStorage.removeItem('kpi_proxy_pw'); } catch(e) {} } throw new Error(j.error || 'proxy-load-failed'); }
+      return j.data;
+    };
+    window.proxySave = async function(payload, interactive){
+      const pw = window.getProxyPw(interactive);
+      if (!pw) throw new Error('no-password');
+      const r = await fetch(PROXY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ pw: pw, data: payload }) });
+      const j = await r.json();
+      if (!j.ok) { if (j.error === 'bad-password') { try { localStorage.removeItem('kpi_proxy_pw'); } catch(e) {} } throw new Error(j.error || 'proxy-save-failed'); }
+      return 'proxy';
+    };
+    window.applyCloudData = function(data){
+      const localMonthly = (window.cloudData && window.cloudData.monthly) || {};
+      window.cloudData = data.cloudData;
+      if (!window.cloudData.monthly) window.cloudData.monthly = {};
+      Object.keys(localMonthly).forEach(ym => { const lm = localMonthly[ym];
+        if (lm && lm.worklogData && lm.worklogData.length > 0 && !(window.cloudData.monthly[ym] && window.cloudData.monthly[ym].worklogData && window.cloudData.monthly[ym].worklogData.length > 0)) window.cloudData.monthly[ym] = lm; });
+      if (!window.cloudData.globalSettings) window.cloudData.globalSettings = { projects: [] };
+      window.projectDictionary = window.cloudData.globalSettings.projects || [];
+      renderDictList();
+      if (window.cloudData.template && window.cloudData.template.base64) {
+        window.kpiTemplateFileName = window.cloudData.template.fileName;
+        window.kpiTemplateBase64 = window.cloudData.template.base64;
+        window.kpiTemplateArrayBuffer = window.base64ToArrayBuffer(window.kpiTemplateBase64);
+        const b2 = document.getElementById("templateStatusBadge");
+        if (b2) { b2.className = "bg-emerald-900/50 border border-emerald-700 px-1.5 py-0.5 rounded shadow-sm text-[9px] truncate max-w-[80px] text-emerald-300"; b2.textContent = window.kpiTemplateFileName; }
+      }
+      window.restoreMonthData();
+      window.cloudLoaded = true;
+      const btn = document.getElementById('syncBtn');
+      if (btn) { btn.classList.remove('hidden'); btn.classList.add('flex'); btn.innerHTML = `<span>☁️</span> 儲存雲端`; }
+    };
     window.ensureDriveToken = async function(){
       if (window.driveToken) return true;
       const result = await signInWithPopup(auth, provider);
@@ -736,6 +784,9 @@
       return false;
     };
     window.saveToCloud = async function(payload, interactive){
+      try { return await window.proxySave(payload, interactive); }
+      catch(e) { if (e.message === 'bad-password' && interactive) return await window.proxySave(payload, true);
+        if (!window.driveToken && !interactive) throw e; console.warn('代理儲存失敗，改走 Drive 直連', e); }
       if (!window.driveToken) {
         if (!interactive) throw new Error('Drive 授權已過期');
         await window.ensureDriveToken();
@@ -791,28 +842,27 @@
         document.getElementById('loginBtn').classList.remove('hidden');
         document.getElementById('userInfo').classList.add('hidden');
         document.getElementById('userInfo').classList.remove('flex');
-        document.getElementById('syncBtn').classList.add('hidden');
-        document.getElementById('syncBtn').classList.remove('flex');
+        document.getElementById('syncBtn').classList.remove('hidden');
+        document.getElementById('syncBtn').classList.add('flex');
+        window.loadFromCloud(false);
       }
     });
 
     window.manualSync = async function() {
-      if (!window.currentUser) return alert("請先登入 Google 帳號！");
       const btn = document.getElementById('syncBtn');
       btn.disabled = true;
       try {
         if (!window.cloudLoaded) {
-          btn.innerHTML = `<span>⏳ 授權並載入 Drive 資料...</span>`;
-          await window.ensureDriveToken();
-          await window.loadFromCloud();
-          btn.innerHTML = window.cloudLoaded ? `<span>✅ 已載入 Drive 資料</span>` : `<span>⚠️ 載入失敗，請再點一次</span>`;
+          btn.innerHTML = `<span>⏳ 載入雲端資料...</span>`;
+          await window.loadFromCloud(true);
+          btn.innerHTML = window.cloudLoaded ? `<span>✅ 已載入雲端資料</span>` : `<span>⚠️ 載入失敗，請再點一次</span>`;
         } else {
           btn.innerHTML = `<span>⏳ 儲存中...</span>`;
           window.autoSaveCloudData();
           const payload = { cloudData: window.cloudData, timestamp: Date.now() };
           try { localStorage.setItem('kpi_local_backup', JSON.stringify(payload)); } catch(e) {}
           await window.saveToCloud(payload, true);
-          btn.innerHTML = `<span>✅ 已存 Google Drive</span>`;
+          btn.innerHTML = `<span>✅ 已存雲端</span>`;
         }
         btn.classList.remove('bg-emerald-600'); btn.classList.add('bg-blue-600');
         setTimeout(() => {
@@ -827,7 +877,7 @@
     }
 
     window.silentSyncToCloud = async function() {
-        if (!window.currentUser || !window.cloudLoaded) { console.warn("未登入或雲端資料未載入，暫不背景同步"); return; }
+        if (!window.cloudLoaded) { console.warn("雲端資料未載入，暫不背景同步"); return; }
         window.autoSaveCloudData();
         const payload = { cloudData: window.cloudData, timestamp: Date.now() };
         try { localStorage.setItem('kpi_local_backup', JSON.stringify(payload)); } catch(e) {}
@@ -841,7 +891,16 @@
         }
     }
 
-    window.loadFromCloud = async function() {
+    window.loadFromCloud = async function(interactive) {
+      try {
+        const proxyData = await window.proxyLoad(interactive);
+        if (proxyData && proxyData.cloudData) { window.applyCloudData(proxyData); console.log('☁️ 已從代理載入資料'); return; }
+        if (proxyData === null && !window.currentUser) { window.cloudLoaded = true; const b=document.getElementById('syncBtn'); if (b) { b.classList.remove('hidden'); b.classList.add('flex'); } return; }
+      } catch(e) {
+        if (e.message === 'bad-password' && interactive) { alert('密碼錯誤，請再點一次儲存雲端重新輸入'); return; }
+        if (!window.currentUser) { const b=document.getElementById('syncBtn'); if (b && !window.cloudLoaded) { b.classList.remove('hidden'); b.classList.add('flex'); b.innerHTML = `<span>🔑 點此輸入密碼載入資料</span>`; } return; }
+        console.warn('代理載入失敗，改走 Drive 直連', e);
+      }
       if (!window.currentUser) return;
       if (!window.driveToken) {
         const btn = document.getElementById('syncBtn');
