@@ -12,14 +12,14 @@
     /* 系統配色：跟隨 prefers-color-scheme，淺色為預設、系統深色時自動變深 */
     :root {
       color-scheme: light dark;
-      --helm-bg: #e6f2e1; --helm-panel: #ffffff; --helm-panel-2: #f4f8f1;
-      --helm-text: #2f3a33; --helm-heading: #1e2b22; --helm-muted: #54665a;
+      --helm-bg: #f7f8f7; --helm-panel: #ffffff; --helm-panel-2: #f3f6f4;
+      --helm-text: #333a35; --helm-heading: #22282a; --helm-muted: #5f6b62;
       --helm-accent: #1a6b42; --helm-accent-2: #c65d4e; --helm-accent-soft: rgba(111,207,151,0.18);
-      --helm-border: #cfe0cb; --helm-glow: 0 2px 10px rgba(63,104,72,0.10);
-      --side-bg: linear-gradient(180deg, #ffffff, #eef6ea); --header-bg: rgba(255,255,255,0.92);
-      --nav-text: #4c5f52; --nav-active-bg: linear-gradient(90deg, rgba(111,207,151,0.30), rgba(111,207,151,0.08));
-      --cal-bg: #ffffff; --cal-off: #eef4ea; --cal-empty: #f7faf4; --cal-under: #fbe9e4; --cal-blank: #f2f7ee;
-      --cal-border: #cfe0cb; --month-bg: #f4f8f1; --bar-track: #dcead6;
+      --helm-border: #e0e7e0; --helm-glow: 0 2px 10px rgba(63,104,72,0.10);
+      --side-bg: #ffffff; --header-bg: rgba(255,255,255,0.92);
+      --nav-text: #4c5f52; --nav-active-bg: #e7f4ec;
+      --cal-bg: #ffffff; --cal-off: #f3f6f4; --cal-empty: #fbfcfa; --cal-under: #fbe9e4; --cal-blank: #f7f9f7;
+      --cal-border: #e0e7e0; --month-bg: #f3f6f4; --bar-track: #e6efe7;
       --side-w: 232px;
     }
     @media (prefers-color-scheme: dark) {
@@ -99,7 +99,7 @@
 
     /* 淺色系統時，把原深色 Tailwind 工具類對應成淺色 */
     @media (prefers-color-scheme: light) {
-      body .bg-slate-900 { background-color: #f4f8f1; }
+      body .bg-slate-900 { background-color: #f3f6f4; }
       body .bg-slate-900\/50 { background-color: rgba(244,248,241,0.75); } body .bg-slate-900\/40 { background-color: #ffffff; }
       body .bg-slate-800 { background-color: #ffffff; }
       body .bg-slate-800\/80 { background-color: rgba(255,255,255,0.92); }
@@ -110,8 +110,8 @@
       body .text-slate-300 { color: #3c4c41; } body .text-slate-400 { color: #54665a; }
       body .text-slate-500 { color: #54665a; } body .text-slate-600 { color: #6d8172; }
       body .hover\:text-slate-200:hover { color: #1e2b22; }
-      body .border-slate-500 { border-color: #9db89a; } body .border-slate-600 { border-color: #b7d0b0; }
-      body .border-slate-700, body .border-slate-800, body .border-slate-800\/80 { border-color: #d3e4cd; }
+      body .border-slate-500 { border-color: #b9c6b9; } body .border-slate-600 { border-color: #ccd8cc; }
+      body .border-slate-700, body .border-slate-800, body .border-slate-800\/80 { border-color: #e0e7e0; }
       body .bg-blue-900\/50 { background-color: #dcecfb; } body .bg-blue-900\/20 { background-color: #eef5fd; }
       body .bg-emerald-900\/50, body .bg-emerald-900\/40 { background-color: #dcf0df; }
       body .bg-amber-900\/50 { background-color: #fdf0d0; } body .bg-amber-900\/60 { background-color: #fbe3a6; }
@@ -138,7 +138,7 @@
       body .bg-rose-900 { background-color: #fbe3de; } body .bg-emerald-900, body .bg-emerald-900\/60 { background-color: #dcf0df; }
       body .bg-blue-900 { background-color: #dcecfb; } body .bg-orange-900 { background-color: #fdeed3; }
       body .placeholder-slate-600::placeholder { color: #7d8f80; }
-      body input.bg-slate-900, body select.bg-slate-900, body textarea.bg-slate-900 { background-color: #ffffff; border-color: #b7d0b0; }
+      body input.bg-slate-900, body select.bg-slate-900, body textarea.bg-slate-900 { background-color: #ffffff; border-color: #ccd8cc; }
       body .border-rose-800 { border-color: #eeb3a8; } body .border-rose-500\/50 { border-color: #e08a7a; }
       body .bg-blue-600, body .bg-emerald-600 { background-color: #1a7a49; }
       body .hover\:bg-blue-500:hover, body .hover\:bg-emerald-500:hover { background-color: #27a065; }
@@ -148,6 +148,20 @@
       body .border-emerald-500, body .border-emerald-400\/50 { border-color: #9fd3ae; }
     }
     .glass-card { border-radius: 20px; }
+    .nav-item .nav-ico { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; background: #e7f4ec; }
+    #mainNav .nav-item:nth-of-type(2) .nav-ico { background: #dcecfb; }
+    #mainNav .nav-item:nth-of-type(3) .nav-ico { background: #fdf0d0; }
+    #mainNav .nav-item:nth-of-type(4) .nav-ico { background: #ece4f7; }
+    #mainNav .nav-item:nth-of-type(5) .nav-ico { background: #fbe3de; }
+    .brand-logo { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; flex: none; background: #fff; }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; object-position: left center; display: block; }
+    .day-panel { background: var(--helm-panel-2); border: 1px solid var(--helm-border); border-radius: 18px; padding: 16px; min-height: 320px; }
+    .day-record { background: #fff; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(34,40,42,0.06); }
+    .day-record .rec-ico { width: 38px; height: 38px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .calendar-cell.cal-selected { outline: 2px solid #3fa46a; outline-offset: -2px; background: #e7f4ec; }
+    .df-label { display: block; font-size: 11px; font-weight: 800; color: var(--helm-muted); margin-bottom: 4px; }
+    .df-input { width: 100%; background: #fff; border: 1px solid #ccd8cc; border-radius: 12px; padding: 8px 10px; font-size: 13px; color: var(--helm-text); outline: none; }
+    .df-input:focus { border-color: #3fa46a; }
     body .rounded-xl { border-radius: 18px; }
     body .rounded-lg { border-radius: 14px; }
 
@@ -177,7 +191,7 @@
   <!-- 左邊主要功能選單 -->
   <aside class="side-nav">
     <div class="side-brand">
-      <div class="helm-orbit"><i></i></div>
+      <div class="brand-logo"><img src="https://www.chainsea.com.tw/wp-content/uploads/2024/11/%E7%A8%8B%E6%9B%A6logo-1.png" alt="程曦資訊 logo"></div>
       <div class="brand-text">
         <h1>程曦逼我用AI</h1>
         <p>WORK CONSOLE</p>
@@ -192,7 +206,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.13 薄荷柔和配色版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.14 白底粉彩＋日曆分欄版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -202,7 +216,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.13 薄荷柔和配色版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.14 白底粉彩＋日曆分欄版</p>
         </div>
       </div>
       
@@ -300,12 +314,40 @@
         <div id="workdayBadges" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <div class="helm-calendar">
-        <div class="helm-weekday">
-          <div class="wd-weekend">日</div><div>一</div><div>二</div>
-          <div>三</div><div>四</div><div>五</div><div class="wd-weekend">六</div>
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+        <div class="helm-calendar">
+          <div class="helm-weekday">
+            <div class="wd-weekend">日</div><div>一</div><div>二</div>
+            <div>三</div><div>四</div><div>五</div><div class="wd-weekend">六</div>
+          </div>
+          <div id="calendarGrid"></div>
         </div>
-        <div id="calendarGrid"></div>
+        <div class="day-panel">
+          <div class="flex items-center justify-between mb-3">
+            <div id="dayPanelTitle" class="text-sm font-extrabold" style="color:var(--helm-heading)"></div>
+            <button type="button" onclick="toggleDayForm()" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow transition" style="background:#1a7a49">＋ 新增</button>
+          </div>
+          <div id="dayForm" class="hidden mb-4 p-4 rounded-2xl" style="background:#fff;box-shadow:0 1px 4px rgba(34,40,42,0.06)">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="col-span-2"><label class="df-label">活動名稱</label><input id="dfActivity" type="text" class="df-input" placeholder="例如：形象牆V3.0"></div>
+              <div><label class="df-label">活動類型</label>
+                <select id="dfType" class="df-input">
+                  <option value="valid">有效</option><option value="ot">加班</option>
+                  <option value="invalid">無效</option><option value="leave">休假</option>
+                  <option value="exclude">訓練/課程</option>
+                </select></div>
+              <div><label class="df-label">任務</label><input id="dfTask" type="text" list="projectDictList" class="df-input" placeholder="主任務名稱"></div>
+              <div><label class="df-label">開始時間</label><input id="dfStart" type="time" class="df-input" oninput="updateDayFormEnd()"></div>
+              <div><label class="df-label">時數</label><input id="dfHours" type="number" step="0.5" min="0" class="df-input" placeholder="例如 2" oninput="updateDayFormEnd()"></div>
+              <div class="col-span-2 text-xs font-bold" style="color:var(--helm-muted)">結束時間：<span id="dfEnd" style="color:var(--helm-heading)">—</span></div>
+            </div>
+            <div class="flex gap-2 mt-3">
+              <button type="button" onclick="saveDayForm()" class="flex-1 py-2 rounded-full text-xs font-bold text-white" style="background:#1a7a49">儲存</button>
+              <button type="button" onclick="hideDayForm()" class="px-5 py-2 rounded-full text-xs font-bold" style="background:#f3f6f4;color:var(--helm-muted)">取消</button>
+            </div>
+          </div>
+          <div id="dayRecordList" class="space-y-2.5"></div>
+        </div>
       </div>
     </section>
 
@@ -1187,7 +1229,7 @@
     }
 
     // --- 側邊抽屜任務編輯 ---
-    window.openDrawer = function(mmdd) {
+    window.openDrawer = function(mmdd) { window.selectDay(mmdd); const dp=document.querySelector('.day-panel'); if(dp) dp.scrollIntoView({behavior:'smooth',block:'center'}); return;
         window.currentEditingMmdd = mmdd;
         const dInfo = window.getComputedMonthData().computedDays.find(c => c.mmdd === mmdd);
         document.getElementById('drawerTitle').innerText = `${mmdd.slice(0,2)}月${mmdd.slice(2,4)}日`;
@@ -1361,6 +1403,141 @@
         window.debounceAutoSaveCloudData();
     }
 
+    // --- 日曆右半部：當日工時紀錄面板 ---
+    window.selectedMmdd = null;
+    window.editingDayIndex = null;
+    const DAY_MODE_META = {
+        valid:   { label: '有效',     icon: '💼', bg: '#e7f4ec' },
+        ot:      { label: '加班',     icon: '🌙', bg: '#dcecfb' },
+        invalid: { label: '無效',     icon: '⏸️', bg: '#fdf0d0' },
+        leave:   { label: '休假',     icon: '🏖️', bg: '#fbe3de' },
+        exclude: { label: '訓練/課程', icon: '🎓', bg: '#ece4f7' }
+    };
+    window.selectDay = function(mmdd) {
+        window.selectedMmdd = mmdd;
+        window.editingDayIndex = null;
+        hideDayForm();
+        window.recalculateAndRenderAll();
+    };
+    function calcEndTime(start, hours) {
+        if (!start || !hours) return '';
+        const [h, m] = start.split(':').map(Number);
+        let total = h * 60 + m + Math.round(hours * 60);
+        const nextDay = total >= 1440;
+        total = total % 1440;
+        const hh = String(Math.floor(total / 60)).padStart(2, '0');
+        const mm = String(total % 60).padStart(2, '0');
+        return hh + ':' + mm + (nextDay ? '（隔日）' : '');
+    }
+    window.updateDayFormEnd = function() {
+        const start = document.getElementById('dfStart').value;
+        const hours = parseFloat(document.getElementById('dfHours').value) || 0;
+        document.getElementById('dfEnd').textContent = calcEndTime(start, hours) || '—';
+    };
+    window.toggleDayForm = function() {
+        if (!window.selectedMmdd) return alert('請先點選左邊月曆的日期');
+        const form = document.getElementById('dayForm');
+        if (form.classList.contains('hidden')) {
+            window.editingDayIndex = null;
+            ['dfActivity','dfTask','dfStart','dfHours'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('dfType').value = 'valid';
+            document.getElementById('dfEnd').textContent = '—';
+            form.classList.remove('hidden');
+            document.getElementById('dfActivity').focus();
+        } else hideDayForm();
+    };
+    window.hideDayForm = function() {
+        const form = document.getElementById('dayForm');
+        if (form) form.classList.add('hidden');
+        window.editingDayIndex = null;
+    };
+    function ensureDayOverrides(mmdd) {
+        if (!window.manualOverrides[mmdd]) {
+            const dInfo = window.getComputedMonthData().computedDays.find(c => c.mmdd === mmdd);
+            window.manualOverrides[mmdd] = dInfo ? dInfo.tasks.map(t => ({...t})) : [];
+        }
+    }
+    window.saveDayForm = function() {
+        const mmdd = window.selectedMmdd;
+        if (!mmdd) return;
+        const activity = document.getElementById('dfActivity').value.trim();
+        const task = document.getElementById('dfTask').value.trim();
+        const hours = parseFloat(document.getElementById('dfHours').value) || 0;
+        if (!activity && !task) return alert('請填活動名稱或任務');
+        if (hours <= 0) return alert('請填時數');
+        const start = document.getElementById('dfStart').value;
+        const record = {
+            task: (task && activity) ? task + '-' + activity : (task || activity),
+            hours: hours,
+            mode: document.getElementById('dfType').value,
+            startTime: start || '',
+            endTime: calcEndTime(start, hours)
+        };
+        ensureDayOverrides(mmdd);
+        if (window.editingDayIndex !== null && window.manualOverrides[mmdd][window.editingDayIndex]) {
+            window.manualOverrides[mmdd][window.editingDayIndex] = record;
+        } else {
+            window.manualOverrides[mmdd].push(record);
+        }
+        hideDayForm();
+        window.autoSaveCloudData();
+        window.recalculateAndRenderAll();
+        window.silentSyncToCloud();
+    };
+    window.editDayRecord = function(idx) {
+        const mmdd = window.selectedMmdd;
+        const dInfo = window.getComputedMonthData().computedDays.find(c => c.mmdd === mmdd);
+        const t = dInfo && dInfo.tasks[idx];
+        if (!t) return;
+        const { main, sub } = parseTaskCompound(t.task || '');
+        document.getElementById('dfTask').value = sub ? main : '';
+        document.getElementById('dfActivity').value = sub || main;
+        document.getElementById('dfType').value = t.mode || 'valid';
+        document.getElementById('dfStart').value = t.startTime || '';
+        document.getElementById('dfHours').value = t.hours || '';
+        window.editingDayIndex = idx;
+        document.getElementById('dayForm').classList.remove('hidden');
+        window.updateDayFormEnd();
+    };
+    window.deleteDayRecord = function(idx) {
+        const mmdd = window.selectedMmdd;
+        if (!confirm('刪除這筆工時紀錄？')) return;
+        ensureDayOverrides(mmdd);
+        window.manualOverrides[mmdd].splice(idx, 1);
+        hideDayForm();
+        window.autoSaveCloudData();
+        window.recalculateAndRenderAll();
+        window.silentSyncToCloud();
+    };
+    function renderDayPanel() {
+        const titleEl = document.getElementById('dayPanelTitle');
+        const listEl = document.getElementById('dayRecordList');
+        if (!titleEl || !listEl) return;
+        const mmdd = window.selectedMmdd;
+        const dInfo = mmdd ? window.getComputedMonthData().computedDays.find(c => c.mmdd === mmdd) : null;
+        if (!dInfo) { titleEl.textContent = ''; listEl.innerHTML = ''; return; }
+        const status = dInfo.isWorkday ? '上班日' : (dInfo.isTyphoon ? '🌪️ 颱風假' : '休假日');
+        titleEl.textContent = `${parseInt(mmdd.slice(0,2),10)}月${parseInt(mmdd.slice(2,4),10)}日（${status}）・共 ${dInfo.total}h`;
+        if (dInfo.tasks.length === 0) {
+            listEl.innerHTML = '<div class="text-xs py-6 text-center" style="color:var(--helm-muted)">尚無工時紀錄，點上方「＋ 新增」填寫</div>';
+            return;
+        }
+        listEl.innerHTML = dInfo.tasks.map((t, idx) => {
+            const meta = DAY_MODE_META[t.mode] || DAY_MODE_META.valid;
+            const time = t.startTime ? `${t.startTime}–${t.endTime || calcEndTime(t.startTime, parseFloat(t.hours) || 0)}` : '';
+            return `<div class="day-record">
+                <div class="rec-ico" style="background:${meta.bg}">${meta.icon}</div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-[13px] font-bold truncate" style="color:var(--helm-heading)">${t.task || '無名稱'}</div>
+                    <div class="text-[11px]" style="color:var(--helm-muted)">${meta.label}${time ? '・' + time : ''}</div>
+                </div>
+                <div class="text-sm font-black" style="color:var(--helm-heading)">${t.hours}h</div>
+                <button type="button" onclick="editDayRecord(${idx})" class="text-xs px-2 py-1 rounded-full" style="background:#f3f6f4;color:var(--helm-muted)" title="編輯">✏️</button>
+                <button type="button" onclick="deleteDayRecord(${idx})" class="text-xs px-2 py-1 rounded-full" style="background:#fbe3de;color:#b23a2e" title="刪除">✕</button>
+            </div>`;
+        }).join('');
+    }
+
     // --- 月曆完整繪製 ---
     function renderBigCalendar(daysInfo, computedDays) {
         const grid = document.getElementById("calendarGrid");
@@ -1411,7 +1588,7 @@
             }
 
             html += `
-            <div onclick="openDrawer('${c.mmdd}')" class="calendar-cell p-2 relative flex flex-col justify-between group ${bgClass}">
+            <div onclick="selectDay('${c.mmdd}')" class="calendar-cell p-2 relative flex flex-col justify-between group ${bgClass} ${c.mmdd===window.selectedMmdd?'cal-selected':''}">
                 <div class="flex justify-between items-start mb-1">
                     <span class="text-xs font-black ${c.isWorkday ? 'text-slate-300' : 'text-rose-500/80'} ${c.mmdd===window.currentEditingMmdd?'text-blue-400':''} w-5 h-5 flex items-center justify-center rounded-full ${c.mmdd===window.currentEditingMmdd?'bg-blue-900/50':''}">${c.dateLabel.split(' ')[0]}</span>
                     ${statusBadge}
@@ -1430,6 +1607,7 @@
         }
         
         grid.innerHTML = html;
+        renderDayPanel();
     }
 
     // 🌟 颱風假／天災假日期狀態手動微調
