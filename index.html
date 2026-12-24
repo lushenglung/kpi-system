@@ -164,8 +164,8 @@
     .df-input:focus { border-color: #6668c4; }
     body .rounded-xl { border-radius: 18px; }
     body .rounded-lg { border-radius: 14px; }
-    body #exportKpiBtn { background: #6668c4; color: #ffffff; box-shadow: 0 4px 14px rgba(102,104,196,0.35); }
-    body #exportKpiBtn:hover { background: #7a7cd0; }
+    body #exportKpiBtn { background: linear-gradient(90deg,#1f7a6d,#2a9d8f); color: #ffffff; box-shadow: 0 6px 18px rgba(31,122,109,0.35); }
+    body #exportKpiBtn:hover { background: linear-gradient(90deg,#2a9d8f,#35b5a3); }
     .leave-stat:nth-child(1) { background: #ececf8; } .leave-stat:nth-child(2) { background: #fdeef0; }
     .leave-stat:nth-child(3) { background: #eaf6ec; } .leave-stat:nth-child(4) { background: #fdf6e0; }
     /* 左半月曆縮小：星期列與日期格對齊、格子不切割 */
@@ -185,6 +185,23 @@
     .calendar-cell.cal-selected .cal-num { background: #6668c4; color: #fff !important; }
     .calendar-cell.cal-ok .cal-num { background: #eaf6ec; color: #3d8a5a; }
     .helm-weekday { background: transparent; border-bottom: none; color: #8a90b0; }
+    /* 各區域按鈕分色（深色按鈕一律白字） */
+    body #syncBtn { background: #1f7a6d; border-color: #1f7a6d; color: #fff; box-shadow: 0 4px 14px rgba(31,122,109,0.35); }
+    body #loginBtn { background: #6668c4; border-color: #6668c4; color: #fff; box-shadow: 0 4px 14px rgba(102,104,196,0.35); }
+    body button[onclick="openSelectDateModal()"] { background: #c7503c; border-color: #c7503c; color: #fff; box-shadow: 0 4px 14px rgba(199,80,60,0.35); }
+    body button[onclick="generateAllDrafts()"] { background-image: linear-gradient(90deg,#7a5fc0,#c04a7a); color: #fff; box-shadow: 0 6px 18px rgba(122,95,192,0.4); }
+    body button[onclick="addDictItem()"], body button[onclick="confirmQuickDateSelect()"] { background: #3b6fb5; border-color: #3b6fb5; color: #fff; }
+    body button[onclick^="regenerateSingle"] { background: #ececf8; border-color: #cfcfe8; color: #5a5fb8; border-radius: 99px; }
+    body button[onclick^="regenerateSingle"]:hover { background: #6668c4; color: #fff; }
+    button { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+    button:hover { transform: translateY(-1px); }
+    /* 模組區塊粉彩底取代深色線 */
+    #view-kpi > section:nth-of-type(1) { background: #eef0fc; }
+    #view-kpi > section:nth-of-type(2) { background: #ffffff; }
+    #view-kpi > section:nth-of-type(3) { background: #fdf2f5; }
+    .glass-card { border: 1px solid #ececf6; }
+    /* KPI 草稿審閱區：J 卡粉彩底、輸入框白底 */
+    #view-kpi > section:nth-of-type(3) textarea, #view-kpi > section:nth-of-type(3) input { background: #ffffff; }
 
     @media (max-width: 900px) {
       .side-nav { inset: 0 0 auto 0; width: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 10px; overflow-x: auto; }
@@ -227,7 +244,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.16 靛藍粉彩版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.17 分區彩色按鈕版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -237,7 +254,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.16 靛藍粉彩版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.17 分區彩色按鈕版</p>
         </div>
       </div>
       
@@ -264,7 +281,7 @@
    <div id="view-kpi" class="space-y-8">
 
     <!-- 模組 1: 年月切換與資料匯入 -->
-    <section class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between border-t-4 border-t-blue-500 bg-slate-800/80">
+    <section class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-800/80">
       <div class="flex items-center gap-3">
         <div class="w-8 h-8 rounded-full bg-blue-900/50 text-blue-400 flex items-center justify-center font-black border border-blue-500/30">1</div>
         <select id="yearSelect" onchange="onDateSelectChange()" class="rounded-lg border border-slate-600 px-3 py-1.5 text-sm font-bold text-slate-200 bg-slate-900 outline-none cursor-pointer hover:border-blue-500 transition"></select>
@@ -292,7 +309,7 @@
     </section>
 
     <!-- 模組 2: 視覺化大月曆與數據 -->
-    <section class="glass-card rounded-2xl p-6 border-t-4 border-t-amber-500 bg-slate-800/80 relative">
+    <section class="glass-card rounded-2xl p-6 bg-slate-800/80 relative">
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4">
         <div class="flex items-center gap-2">
             <h2 class="text-lg font-extrabold text-slate-100 flex items-center gap-2">
@@ -346,7 +363,7 @@
         <div class="day-panel">
           <div class="flex items-center justify-between mb-3">
             <div id="dayPanelTitle" class="text-sm font-extrabold" style="color:var(--helm-heading)"></div>
-            <button type="button" onclick="toggleDayForm()" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow transition" style="background:#6668c4">＋ 新增</button>
+            <button type="button" onclick="toggleDayForm()" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow transition" style="background:#c04a7a">＋ 新增</button>
           </div>
           <div id="dayForm" class="hidden mb-4 p-4 rounded-2xl" style="background:#fff;box-shadow:0 1px 4px rgba(34,40,42,0.06)">
             <div class="grid grid-cols-2 gap-3">
@@ -363,7 +380,7 @@
               <div class="col-span-2 text-xs font-bold" style="color:var(--helm-muted)">結束時間：<span id="dfEnd" style="color:var(--helm-heading)">—</span></div>
             </div>
             <div class="flex gap-2 mt-3">
-              <button type="button" onclick="saveDayForm()" class="flex-1 py-2 rounded-full text-xs font-bold text-white" style="background:#6668c4">儲存</button>
+              <button type="button" onclick="saveDayForm()" class="flex-1 py-2 rounded-full text-xs font-bold text-white" style="background:#c04a7a">儲存</button>
               <button type="button" onclick="hideDayForm()" class="px-5 py-2 rounded-full text-xs font-bold" style="background:#f3f6f4;color:var(--helm-muted)">取消</button>
             </div>
           </div>
@@ -373,7 +390,7 @@
     </section>
 
     <!-- 模組 3: KPI 草稿與匯出 -->
-    <section class="glass-card rounded-2xl p-6 border-t-4 border-t-emerald-500 bg-slate-800/80">
+    <section class="glass-card rounded-2xl p-6 bg-slate-800/80">
       <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-5">
         <h2 class="text-lg font-extrabold text-slate-100 flex items-center gap-2">
           <span class="w-8 h-8 rounded-full bg-emerald-900/50 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-black">3</span> KPI 草稿審閱與輸出
@@ -1582,7 +1599,7 @@
                 bgClass = "cal-off";
                 if(c.total > 0) statusBadge = `<div class="status-badge bg-emerald-900/50 text-emerald-400 border border-emerald-800 ml-auto">${c.total}h</div>`;
                 else {
-                    const badgeText = c.isTyphoon ? '🌪️颱風' : (c.isOfficialNationalHoliday ? '🏖️連假' : '例假');
+                    const badgeText = c.isTyphoon ? '🌪️颱風' : (c.isWeekend ? '例假' : (c.isOfficialNationalHoliday ? '🏖️連假' : '例假'));
                     const badgeColor = c.isTyphoon ? 'bg-amber-900/50 text-amber-300 border-amber-700' : 'bg-slate-800 text-slate-500 border-slate-700';
                     statusBadge = `<div class="status-badge ${badgeColor} ml-auto">${badgeText}</div>`;
                     tasksPreview = `<div class="flex-1 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 text-blue-500"><span class="text-2xl font-black leading-none">+</span><span class="text-[9px] font-bold mt-1">新增工時</span></div>`;
