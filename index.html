@@ -1702,6 +1702,8 @@
             if (d.isTyphoon) {
               icon = "🌪️颱風 ";
               cls = "bg-amber-950/40 text-amber-400 border-amber-700/60 line-through cursor-pointer hover:bg-amber-900/50";
+            } else if (d.isWeekend) {
+              icon = "例假 ";
             } else if (d.isOfficialNationalHoliday) {
               icon = "🏖️連假 ";
             }
