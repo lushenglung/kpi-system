@@ -12,14 +12,14 @@
     /* 系統配色：跟隨 prefers-color-scheme，淺色為預設、系統深色時自動變深 */
     :root {
       color-scheme: light dark;
-      --helm-bg: #f7f8f7; --helm-panel: #ffffff; --helm-panel-2: #f3f6f4;
-      --helm-text: #333a35; --helm-heading: #22282a; --helm-muted: #5f6b62;
-      --helm-accent: #3b6fb5; --helm-accent-2: #c65d4e; --helm-accent-soft: rgba(111,168,232,0.16);
-      --helm-border: #e0e7e0; --helm-glow: 0 2px 10px rgba(63,104,72,0.10);
+      --helm-bg: #f6f6fb; --helm-panel: #ffffff; --helm-panel-2: #f1f1f8;
+      --helm-text: #3a3f5c; --helm-heading: #2b2f4a; --helm-muted: #7c82a0;
+      --helm-accent: #5a5fb8; --helm-accent-2: #c65d4e; --helm-accent-soft: rgba(108,111,192,0.12);
+      --helm-border: #e6e6f2; --helm-glow: 0 2px 10px rgba(63,104,72,0.10);
       --side-bg: #ffffff; --header-bg: rgba(255,255,255,0.92);
-      --nav-text: #4c5f52; --nav-active-bg: #e3edfb;
-      --cal-bg: #ffffff; --cal-off: #f3f6f4; --cal-empty: #fbfcfa; --cal-under: #fbe9e4; --cal-blank: #f7f9f7;
-      --cal-border: #e0e7e0; --month-bg: #f3f6f4; --bar-track: #e6ebf2;
+      --nav-text: #6b7094; --nav-active-bg: #ececf8;
+      --cal-bg: #ffffff; --cal-off: #f6f6fb; --cal-empty: #ffffff; --cal-under: #fdeef0; --cal-blank: #fafaff;
+      --cal-border: #e9e9f4; --month-bg: #f1f1f8; --bar-track: #e4e4f2;
       --side-w: 232px;
     }
     @media (prefers-color-scheme: dark) {
@@ -99,27 +99,27 @@
 
     /* 淺色系統時，把原深色 Tailwind 工具類對應成淺色 */
     @media (prefers-color-scheme: light) {
-      body .bg-slate-900 { background-color: #f3f6f4; }
-      body .bg-slate-900\/50 { background-color: rgba(244,248,241,0.75); } body .bg-slate-900\/40 { background-color: #ffffff; }
+      body .bg-slate-900 { background-color: #f1f1f8; }
+      body .bg-slate-900\/50 { background-color: rgba(241,241,248,0.8); } body .bg-slate-900\/40 { background-color: #ffffff; }
       body .bg-slate-800 { background-color: #ffffff; }
       body .bg-slate-800\/80 { background-color: rgba(255,255,255,0.92); }
-      body .bg-slate-700 { background-color: #e0edda; } body .bg-slate-600 { background-color: #c9dec2; }
-      body .hover\:bg-slate-700:hover, body .hover\:bg-slate-800:hover { background-color: #eaf3e4; }
-      body .hover\:bg-slate-600:hover { background-color: #c9dec2; }
-      body .text-slate-100 { color: #1e2b22; } body .text-slate-200 { color: #2f3a33; }
-      body .text-slate-300 { color: #3c4c41; } body .text-slate-400 { color: #54665a; }
-      body .text-slate-500 { color: #54665a; } body .text-slate-600 { color: #6d8172; }
-      body .hover\:text-slate-200:hover { color: #1e2b22; }
-      body .border-slate-500 { border-color: #b9c6b9; } body .border-slate-600 { border-color: #ccd8cc; }
-      body .border-slate-700, body .border-slate-800, body .border-slate-800\/80 { border-color: #e0e7e0; }
+      body .bg-slate-700 { background-color: #e4e4f2; } body .bg-slate-600 { background-color: #cfcfe8; }
+      body .hover\:bg-slate-700:hover, body .hover\:bg-slate-800:hover { background-color: #ececf8; }
+      body .hover\:bg-slate-600:hover { background-color: #cfcfe8; }
+      body .text-slate-100 { color: #2b2f4a; } body .text-slate-200 { color: #3a3f5c; }
+      body .text-slate-300 { color: #4a4f73; } body .text-slate-400 { color: #6b7094; }
+      body .text-slate-500 { color: #6b7094; } body .text-slate-600 { color: #8a90b0; }
+      body .hover\:text-slate-200:hover { color: #2b2f4a; }
+      body .border-slate-500 { border-color: #c2c2de; } body .border-slate-600 { border-color: #d8d8ec; }
+      body .border-slate-700, body .border-slate-800, body .border-slate-800\/80 { border-color: #e6e6f2; }
       body .bg-blue-900\/50 { background-color: #dcecfb; } body .bg-blue-900\/20 { background-color: #eef5fd; }
       body .bg-emerald-900\/50, body .bg-emerald-900\/40 { background-color: #dcecfb; }
       body .bg-amber-900\/50 { background-color: #fdf0d0; } body .bg-amber-900\/60 { background-color: #fbe3a6; }
       body .bg-amber-950\/40 { background-color: #fef9ec; }
       body .bg-rose-900\/50 { background-color: #fbe3de; } body .bg-rose-900\/60 { background-color: #f8cfc7; }
       body .bg-orange-950\/20 { background-color: #fdf6ea; }
-      body .text-blue-300, body .text-blue-400, body .text-blue-500 { color: #2b5ea7; }
-      body .text-emerald-300, body .text-emerald-400 { color: #2b5ea7; }
+      body .text-blue-300, body .text-blue-400, body .text-blue-500 { color: #5a5fb8; }
+      body .text-emerald-300, body .text-emerald-400 { color: #3d8a5a; }
       body .text-amber-200 { color: #8a5a00; }
       body .text-amber-300, body .text-amber-400, body .text-amber-500, body .text-amber-400\/80 { color: #8a5a00; }
       body .text-rose-300, body .text-rose-400, body .text-rose-500\/80 { color: #b23a2e; }
@@ -138,42 +138,53 @@
       body .bg-rose-900 { background-color: #fbe3de; } body .bg-emerald-900, body .bg-emerald-900\/60 { background-color: #dcecfb; }
       body .bg-blue-900 { background-color: #dcecfb; } body .bg-orange-900 { background-color: #fdeed3; }
       body .placeholder-slate-600::placeholder { color: #7d8f80; }
-      body input.bg-slate-900, body select.bg-slate-900, body textarea.bg-slate-900 { background-color: #ffffff; border-color: #ccd8cc; }
+      body input.bg-slate-900, body select.bg-slate-900, body textarea.bg-slate-900 { background-color: #ffffff; border-color: #d8d8ec; }
       body .border-rose-800 { border-color: #eeb3a8; } body .border-rose-500\/50 { border-color: #e08a7a; }
-      body .bg-blue-600, body .bg-emerald-600 { background-color: #3b6fb5; }
-      body .hover\:bg-blue-500:hover, body .hover\:bg-emerald-500:hover { background-color: #4a7fc9; }
-      body .bg-blue-500 { background-color: #5b9bd5; } body .bg-emerald-500 { background-color: #5b9bd5; }
-      body .bg-gradient-to-r { background-image: linear-gradient(90deg, #7a5fc0, #4a7fc9); }
+      body .bg-blue-600, body .bg-emerald-600 { background-color: #6668c4; }
+      body .hover\:bg-blue-500:hover, body .hover\:bg-emerald-500:hover { background-color: #7a7cd0; }
+      body .bg-blue-500 { background-color: #7a7cd0; } body .bg-emerald-500 { background-color: #7a7cd0; }
+      body .bg-gradient-to-r { background-image: linear-gradient(90deg, #6668c4, #8a7fd0); }
       body .border-blue-500, body .border-blue-500\/50, body .border-blue-400\/50 { border-color: #a8c8ec; }
       body .border-emerald-500, body .border-emerald-400\/50 { border-color: #a8c8ec; }
     }
     .glass-card { border-radius: 20px; }
-    .nav-item .nav-ico { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; background: #dcecfb; }
-    #mainNav .nav-item:nth-of-type(2) .nav-ico { background: #dcecfb; }
-    #mainNav .nav-item:nth-of-type(3) .nav-ico { background: #fdf0d0; }
-    #mainNav .nav-item:nth-of-type(4) .nav-ico { background: #ece4f7; }
-    #mainNav .nav-item:nth-of-type(5) .nav-ico { background: #fbe3de; }
+    .nav-item .nav-ico { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; background: #fdeef0; }
+    #mainNav .nav-item:nth-of-type(2) .nav-ico { background: #e3e3f5; }
+    #mainNav .nav-item:nth-of-type(3) .nav-ico { background: #e0f2f1; }
+    #mainNav .nav-item:nth-of-type(4) .nav-ico { background: #fdf6e0; }
+    #mainNav .nav-item:nth-of-type(5) .nav-ico { background: #f3e8fb; }
     .brand-logo { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; flex: none; background: #fff; }
     .brand-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .day-panel { background: var(--helm-panel-2); border: 1px solid var(--helm-border); border-radius: 18px; padding: 16px; min-height: 320px; }
     .day-record { background: #fff; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(34,40,42,0.06); }
     .day-record .rec-ico { width: 38px; height: 38px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-    .calendar-cell.cal-selected { outline: 2px solid #4a7fc9; outline-offset: -2px; background: #e3edfb; }
+    .calendar-cell.cal-selected { outline: none; background: #ececf8; }
     .df-label { display: block; font-size: 11px; font-weight: 800; color: var(--helm-muted); margin-bottom: 4px; }
-    .df-input { width: 100%; background: #fff; border: 1px solid #ccd8cc; border-radius: 12px; padding: 8px 10px; font-size: 13px; color: var(--helm-text); outline: none; }
-    .df-input:focus { border-color: #4a7fc9; }
+    .df-input { width: 100%; background: #fff; border: 1px solid #d8d8ec; border-radius: 12px; padding: 8px 10px; font-size: 13px; color: var(--helm-text); outline: none; }
+    .df-input:focus { border-color: #6668c4; }
     body .rounded-xl { border-radius: 18px; }
     body .rounded-lg { border-radius: 14px; }
-    body #exportKpiBtn { background: #f2c94c; color: #5a4300; box-shadow: 0 4px 14px rgba(242,201,76,0.45); }
-    body #exportKpiBtn:hover { background: #f5d36b; }
-    .leave-stat:nth-child(1) { background: #e3edfb; } .leave-stat:nth-child(2) { background: #fbe3de; }
-    .leave-stat:nth-child(3) { background: #fdf0d0; } .leave-stat:nth-child(4) { background: #ece4f7; }
+    body #exportKpiBtn { background: #6668c4; color: #ffffff; box-shadow: 0 4px 14px rgba(102,104,196,0.35); }
+    body #exportKpiBtn:hover { background: #7a7cd0; }
+    .leave-stat:nth-child(1) { background: #ececf8; } .leave-stat:nth-child(2) { background: #fdeef0; }
+    .leave-stat:nth-child(3) { background: #eaf6ec; } .leave-stat:nth-child(4) { background: #fdf6e0; }
     /* 左半月曆縮小：星期列與日期格對齊、格子不切割 */
     .helm-weekday { gap: 4px; padding: 0 4px; letter-spacing: .1em; }
     #calendarGrid { gap: 4px; padding: 4px; }
     .calendar-cell, .calendar-blank { min-height: 60px; border-radius: 12px; }
     .calendar-cell { padding: 5px 6px !important; overflow: hidden; }
     .calendar-cell .status-badge { font-size: 9px; padding: 1px 5px; white-space: nowrap; }
+    .nav-item .nav-ico { border-radius: 10px; }
+    .day-record .rec-ico { border-radius: 12px; }
+    .glass-card { border-radius: 24px; box-shadow: 0 2px 12px rgba(90,95,184,0.07); }
+    .helm-calendar { border-radius: 20px; background: #fff; }
+    .calendar-cell { border-color: transparent; background: transparent; }
+    .calendar-cell.cal-off, .calendar-cell.cal-empty { background: transparent; }
+    .calendar-cell.cal-under { background: #fdeef0; }
+    .calendar-cell .cal-num { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .calendar-cell.cal-selected .cal-num { background: #6668c4; color: #fff !important; }
+    .calendar-cell.cal-ok .cal-num { background: #eaf6ec; color: #3d8a5a; }
+    .helm-weekday { background: transparent; border-bottom: none; color: #8a90b0; }
 
     @media (max-width: 900px) {
       .side-nav { inset: 0 0 auto 0; width: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 10px; overflow-x: auto; }
@@ -216,7 +227,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.15 彩色配色＋月曆縮小版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.16 靛藍粉彩版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -226,7 +237,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.15 彩色配色＋月曆縮小版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.16 靛藍粉彩版</p>
         </div>
       </div>
       
@@ -335,7 +346,7 @@
         <div class="day-panel">
           <div class="flex items-center justify-between mb-3">
             <div id="dayPanelTitle" class="text-sm font-extrabold" style="color:var(--helm-heading)"></div>
-            <button type="button" onclick="toggleDayForm()" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow transition" style="background:#c7503c">＋ 新增</button>
+            <button type="button" onclick="toggleDayForm()" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow transition" style="background:#6668c4">＋ 新增</button>
           </div>
           <div id="dayForm" class="hidden mb-4 p-4 rounded-2xl" style="background:#fff;box-shadow:0 1px 4px rgba(34,40,42,0.06)">
             <div class="grid grid-cols-2 gap-3">
@@ -352,7 +363,7 @@
               <div class="col-span-2 text-xs font-bold" style="color:var(--helm-muted)">結束時間：<span id="dfEnd" style="color:var(--helm-heading)">—</span></div>
             </div>
             <div class="flex gap-2 mt-3">
-              <button type="button" onclick="saveDayForm()" class="flex-1 py-2 rounded-full text-xs font-bold text-white" style="background:#c7503c">儲存</button>
+              <button type="button" onclick="saveDayForm()" class="flex-1 py-2 rounded-full text-xs font-bold text-white" style="background:#6668c4">儲存</button>
               <button type="button" onclick="hideDayForm()" class="px-5 py-2 rounded-full text-xs font-bold" style="background:#f3f6f4;color:var(--helm-muted)">取消</button>
             </div>
           </div>
@@ -1599,7 +1610,7 @@
             html += `
             <div onclick="selectDay('${c.mmdd}')" class="calendar-cell p-2 relative flex flex-col justify-between group ${bgClass} ${c.mmdd===window.selectedMmdd?'cal-selected':''}">
                 <div class="flex justify-between items-start mb-1">
-                    <span class="text-xs font-black ${c.isWorkday ? 'text-slate-300' : 'text-rose-500/80'} ${c.mmdd===window.currentEditingMmdd?'text-blue-400':''} w-5 h-5 flex items-center justify-center rounded-full ${c.mmdd===window.currentEditingMmdd?'bg-blue-900/50':''}">${c.dateLabel.split(' ')[0]}</span>
+                    <span class="cal-num ${c.isWorkday ? 'text-slate-300' : 'text-rose-500/80'}">${c.dateLabel.split(' ')[0]}</span>
                     ${statusBadge}
                 </div>
                 <div class="flex-1 overflow-hidden pointer-events-none flex flex-col">${tasksPreview}</div>
