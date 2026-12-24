@@ -171,7 +171,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.9 系統配色＋特休2/2週期版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.10 手動已用＋儲存雲端檢查版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -181,7 +181,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.9 系統配色＋特休2/2週期版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.10 手動已用＋儲存雲端檢查版</p>
         </div>
       </div>
       
@@ -379,7 +379,7 @@
        <p class="text-[11px] leading-relaxed mb-6" style="color:var(--helm-muted)">
          特休每年 <strong>2 月 2 日</strong>重新計算，週期為當年 2/2 至隔年 2/1。
          已用時數自動連動 KPI 各月工時紀錄中的請休假：請假／休假／特休扣特休，病假、事假不扣（另列明細）。
-         尚未匯入工時的月份以 0 小時計。各週期特休總時數分別輸入，輸入後自動儲存，登入狀態下同步雲端。
+         尚未匯入工時的月份以 0 小時計。各週期特休總時數分別輸入，輸入後自動儲存，登入狀態下同步雲端。若某週期資料未完整填寫，可在「手動已用時數」直接填已用總時數覆蓋自動值，清空即恢復自動連動。
        </p>
        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
          <div id="leavePeriodCurrent"></div>
@@ -519,6 +519,7 @@
     const DRIVE_FILE = 'kpi-cloud-data.json';
     async function driveFindFile(){
       const r = await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='"+DRIVE_FILE+"'&fields=files(id,modifiedTime)", {headers:{Authorization:'Bearer '+window.driveToken}});
+      if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); }
       if(!r.ok) throw new Error('Drive 查詢失敗 '+r.status);
       const j = await r.json();
       return (j.files && j.files[0]) ? j.files[0].id : null;
@@ -529,14 +530,14 @@
       const body = JSON.stringify(payload);
       if(window.driveFileId){
         const r = await fetch('https://www.googleapis.com/upload/drive/v3/files/'+window.driveFileId+'?uploadType=media', {method:'PATCH', headers:{Authorization:'Bearer '+window.driveToken,'Content-Type':'application/json'}, body});
-        if(!r.ok) throw new Error('Drive 儲存失敗 '+r.status);
+        if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); } if(!r.ok) throw new Error('Drive 儲存失敗 '+r.status);
       } else {
         const meta = {name:DRIVE_FILE, parents:['appDataFolder']};
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(meta)],{type:'application/json'}));
         form.append('file', new Blob([body],{type:'application/json'}));
         const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method:'POST', headers:{Authorization:'Bearer '+window.driveToken}, body:form});
-        if(!r.ok) throw new Error('Drive 建立失敗 '+r.status);
+        if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); } if(!r.ok) throw new Error('Drive 建立失敗 '+r.status);
         window.driveFileId = (await r.json()).id;
       }
     };
@@ -545,7 +546,7 @@
       if(!window.driveFileId) window.driveFileId = await driveFindFile();
       if(!window.driveFileId) return null;
       const r = await fetch('https://www.googleapis.com/drive/v3/files/'+window.driveFileId+'?alt=media', {headers:{Authorization:'Bearer '+window.driveToken}});
-      if(!r.ok) throw new Error('Drive 讀取失敗 '+r.status);
+      if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); } if(!r.ok) throw new Error('Drive 讀取失敗 '+r.status);
       return await r.json();
     };
     window.saveToCloud = async function(payload){
@@ -614,14 +615,14 @@
       try {
         window.autoSaveCloudData();
         const payload = { cloudData: window.cloudData, timestamp: Date.now() };
-        await window.saveToCloud(payload);
-        btn.innerHTML = `✅ 儲存成功`;
+        const savedTo = await window.saveToCloud(payload);
+        btn.innerHTML = savedTo === 'drive' ? `✅ 已存 Drive` : `✅ 已存 Firebase（Drive 權限過期，請重新登入）`;
         btn.classList.remove('bg-emerald-600'); btn.classList.add('bg-blue-600');
         setTimeout(() => { 
             btn.innerHTML = originalText; 
             btn.classList.add('bg-emerald-600'); btn.classList.remove('bg-blue-600');
             btn.disabled = false;
-        }, 2000);
+        }, 3500);
       } catch (e) {
         alert("儲存失敗：" + e.message);
         btn.innerHTML = originalText; btn.disabled = false;
@@ -645,6 +646,13 @@
         try {
           const driveData = await window.driveLoad();
           if (driveData && driveData.cloudData) {
+            try {
+              const fbSnap = await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid));
+              if (fbSnap.exists() && (fbSnap.data().timestamp || 0) > (driveData.timestamp || 0)) {
+                console.warn('Firebase 資料較新，改用 Firebase 版本並回存 Drive');
+                throw new Error('firebase-newer');
+              }
+            } catch(e) { if (e.message === 'firebase-newer') throw e; }
             const localMonthly = (window.cloudData && window.cloudData.monthly) || {};
             window.cloudData = driveData.cloudData;
             if (!window.cloudData.monthly) window.cloudData.monthly = {};
@@ -1996,6 +2004,29 @@ ${deductSection}
         return (fromLocal !== null && fromLocal !== "") ? parseFloat(fromLocal) : null;
     }
 
+    function getAnnualLeaveUsedManual(year) {
+        const fromCloud = window.cloudData && window.cloudData.globalSettings &&
+            window.cloudData.globalSettings.annualLeaveUsedManual && window.cloudData.globalSettings.annualLeaveUsedManual[year];
+        if (fromCloud !== undefined && fromCloud !== null && fromCloud !== "") return parseFloat(fromCloud);
+        const fromLocal = localStorage.getItem("kpi_annual_leave_used_" + year);
+        return (fromLocal !== null && fromLocal !== "") ? parseFloat(fromLocal) : null;
+    }
+
+    window.saveAnnualLeaveUsedManual = function(year, raw) {
+        const val = (raw === "" || raw === null || raw === undefined) ? null : parseFloat(raw);
+        if (!window.cloudData.globalSettings) window.cloudData.globalSettings = { projects: [] };
+        if (!window.cloudData.globalSettings.annualLeaveUsedManual) window.cloudData.globalSettings.annualLeaveUsedManual = {};
+        if (val === null || isNaN(val)) {
+            delete window.cloudData.globalSettings.annualLeaveUsedManual[year];
+            localStorage.removeItem("kpi_annual_leave_used_" + year);
+        } else {
+            window.cloudData.globalSettings.annualLeaveUsedManual[year] = val;
+            localStorage.setItem("kpi_annual_leave_used_" + year, String(val));
+        }
+        window.renderLeaveBalance();
+        if (window.silentSyncToCloud) window.silentSyncToCloud();
+    };
+
     window.saveAnnualLeaveTotal = function(year, raw) {
         const val = (raw === "" || raw === null || raw === undefined) ? null : parseFloat(raw);
         if (!window.cloudData.globalSettings) window.cloudData.globalSettings = { projects: [] };
@@ -2072,8 +2103,11 @@ ${deductSection}
         const total = getAnnualLeaveTotal(startYear);
         const hasTotal = (total !== null && !isNaN(total));
         const { buckets, entries } = collectLeavePeriod(startYear);
-        let usedAnnual = 0, usedSick = 0;
-        entries.forEach(e => { if (e.kind === "annual") usedAnnual += e.hours; else usedSick += e.hours; });
+        let autoUsedAnnual = 0, usedSick = 0;
+        entries.forEach(e => { if (e.kind === "annual") autoUsedAnnual += e.hours; else usedSick += e.hours; });
+        const manualUsed = getAnnualLeaveUsedManual(startYear);
+        const hasManualUsed = (manualUsed !== null && !isNaN(manualUsed));
+        const usedAnnual = hasManualUsed ? manualUsed : autoUsedAnnual;
         const remain = hasTotal ? total - usedAnnual : null;
         const rate = (hasTotal && total > 0) ? (usedAnnual / total) * 100 : null;
 
@@ -2100,16 +2134,24 @@ ${deductSection}
               <h3 class="text-base font-extrabold" style="color:var(--helm-heading)">${label}</h3>
               <p class="text-[11px]" style="color:var(--helm-muted)">${startYear}/2/2 ～ ${startYear + 1}/2/1</p>
             </div>
+            <div class="flex flex-wrap gap-3">
             <label class="text-[11px] font-bold" style="color:var(--helm-muted)">特休總時數
               <input type="number" min="0" step="0.5" placeholder="例如 120" value="${hasTotal ? total : ""}"
                 onchange="saveAnnualLeaveTotal(${startYear}, this.value)"
                 class="ml-1 w-24 rounded-lg px-3 py-1.5 text-sm font-bold outline-none"
                 style="background:var(--helm-panel-2);border:1px solid var(--helm-border);color:var(--helm-heading)">
               小時</label>
+            <label class="text-[11px] font-bold" style="color:var(--helm-muted)">手動已用時數
+              <input type="number" min="0" step="0.5" placeholder="留空自動" value="${hasManualUsed ? manualUsed : ""}"
+                onchange="saveAnnualLeaveUsedManual(${startYear}, this.value)"
+                class="ml-1 w-24 rounded-lg px-3 py-1.5 text-sm font-bold outline-none"
+                style="background:var(--helm-panel-2);border:1px solid var(--helm-border);color:var(--helm-heading)">
+              小時</label>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-3 mb-4">
             <div class="leave-stat"><div class="ls-label">特休總時數</div><div class="ls-value">${hasTotal ? fmtLeaveHours(total) + "h" : "—"}</div><div class="ls-sub">${hasTotal ? "約 " + fmtLeaveHours(total / 8) + " 天" : "尚未輸入"}</div></div>
-            <div class="leave-stat"><div class="ls-label">已用請休假</div><div class="ls-value" style="color:var(--helm-accent-2)">${fmtLeaveHours(usedAnnual)}h</div><div class="ls-sub">約 ${fmtLeaveHours(usedAnnual / 8)} 天${usedSick > 0 ? "；病/事假另計 " + fmtLeaveHours(usedSick) + "h" : ""}</div></div>
+            <div class="leave-stat"><div class="ls-label">已用請休假</div><div class="ls-value" style="color:var(--helm-accent-2)">${fmtLeaveHours(usedAnnual)}h</div><div class="ls-sub">約 ${fmtLeaveHours(usedAnnual / 8)} 天${hasManualUsed ? "（手動輸入；自動連動 " + fmtLeaveHours(autoUsedAnnual) + "h）" : "（自動連動）"}${usedSick > 0 ? "；病/事假另計 " + fmtLeaveHours(usedSick) + "h" : ""}</div></div>
             <div class="leave-stat"><div class="ls-label">剩餘時數</div><div class="ls-value" style="color:#059669">${hasTotal ? fmtLeaveHours(remain) + "h" : "—"}</div><div class="ls-sub">${hasTotal ? "約 " + fmtLeaveHours(remain / 8) + " 天" : "輸入總時數後計算"}</div></div>
             <div class="leave-stat"><div class="ls-label">使用率</div><div class="ls-value" style="color:var(--helm-accent)">${rate === null ? "—" : rate.toFixed(1) + "%"}</div><div class="ls-sub">${hasTotal ? startYear + " 年度週期" : ""}</div></div>
           </div>
