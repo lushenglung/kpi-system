@@ -275,6 +275,29 @@
     .j-card textarea { background:#ffffff !important; border:none !important; border-radius:14px; padding:12px 14px; font-size:12.5px; color:#2a3242; line-height:1.75; width:100%; outline:none; resize:vertical; }
     .j-card textarea:focus { outline:2px solid #7cc0f2; }
     #cellJ4Input, #cellJ14Input { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+    /* v12.23 日曆粉彩格＋草稿區看板粉彩卡 */
+    .helm-calendar { background:#faf7f2; border-radius:24px; padding:14px; }
+    .helm-weekday { color:#8b96a8; font-size:11px; letter-spacing:.18em; font-weight:600; background:transparent; }
+    #calendarGrid { gap:6px; padding:6px 0 0; }
+    .calendar-cell { background:#ffffff; border:none; border-radius:14px; min-height:64px; }
+    .calendar-blank { background:transparent; border:none; }
+    .calendar-cell.cal-off { background:#f4f1ec; }
+    .calendar-cell.cal-empty { background:#ffffff; }
+    .calendar-cell.cal-ok { background:#dff2e4; }
+    .calendar-cell.cal-under { background:#f9dfe8; }
+    .calendar-cell.cal-selected { background:#d9cdf2; outline:2px solid #8a6fd0; outline-offset:-2px; }
+    .calendar-cell .cal-num { background:transparent !important; color:#2a3242 !important; font-weight:800; font-size:12px; width:auto; height:auto; }
+    .calendar-cell.cal-selected .cal-num { color:#4a3480 !important; }
+    .calendar-cell .status-badge { background:rgba(255,255,255,0.75); color:#5b6779; border:none; }
+    .j-card { border-radius:22px; padding:18px; }
+    .j-blue { background:#dbe9fb; } .j-peach { background:#fbe8cf; } .j-purple { background:#e6dcf7; }
+    .j-mint { background:#d8f0e2; } .j-pink { background:#f9dfe8; } .j-cyan { background:#d5eef2; }
+    .j-blue .j-label, .j-blue h3 { color:#2b4a7a !important; }
+    .j-peach .j-label { color:#8a5a1a; } .j-purple .j-label { color:#4a3480; }
+    .j-mint .j-label { color:#1e6a44; } .j-pink .j-label { color:#8a2f52; } .j-cyan .j-label { color:#1a5a66; }
+    .j-card textarea { background:rgba(255,255,255,0.82) !important; }
+    .j-card button[onclick^="regenerateSingle"] { background:#ffffff; color:#5b6779; border-radius:99px; padding:6px 14px; font-size:12px; font-weight:600; }
+
 
     body button[onclick^="regenerateSingle"] { padding:6px 14px; font-size:12px; font-weight:600; }
     .nav-item { padding:12px 14px; font-size:14px; }
@@ -322,7 +345,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.22 搬移舊資料版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.23 粉彩日曆看板版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -332,7 +355,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.22 搬移舊資料版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.23 粉彩日曆看板版</p>
         </div>
       </div>
       
@@ -484,7 +507,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 flex flex-col shadow-inner">
+        <div class="j-card j-blue flex flex-col">
           <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
             <div class="flex items-center gap-2">
               <h3 class="text-xs font-extrabold text-slate-300">📊 當月任務總覽 (智慧合併)</h3>
@@ -500,17 +523,17 @@
 
         <div class="lg:col-span-2 space-y-4">
           <div class="grid grid-cols-2 gap-4">
-            <div class="j-card">
+            <div class="j-card j-peach">
               <label class="j-label"><span class="j-ico" style="color:#e8a13a">📌</span> J4 公式 <span class="j-sub">財務構面 · 嚴謹雙向驗算</span></label>
               <textarea id="cellJ4Input" rows="7" class="w-full text-[10px] p-2.5 rounded border border-orange-900/50 bg-slate-900 text-orange-200/90 outline-none focus:border-orange-500 leading-relaxed font-mono"></textarea>
             </div>
-            <div class="j-card">
+            <div class="j-card j-purple">
               <label class="j-label"><span class="j-ico" style="color:#7a5ff0">🎓</span> J14 內外訓 <span class="j-sub">自動抓取訓練任務</span></label>
               <textarea id="cellJ14Input" rows="7" class="w-full text-[10px] p-2.5 rounded border border-orange-900/50 bg-slate-900 text-orange-200/90 outline-none focus:border-orange-500 leading-relaxed font-mono"></textarea>
             </div>
           </div>
 
-          <div class="j-card">
+          <div class="j-card j-mint">
             <div class="flex justify-between items-center mb-2">
                 <label class="j-label" style="margin-bottom:0">
                     <span class="j-ico" style="color:#2f8fe8">🎯</span> J6 任務執行效益 <span id="j6Source"></span>
@@ -520,7 +543,7 @@
             <textarea id="cellJ6Input" oninput="debounceAutoSaveCloudData()" rows="3" class="w-full border-none p-1 text-[11px] font-medium text-slate-200 bg-transparent outline-none resize-none placeholder-slate-600 leading-relaxed" placeholder="整理好任務後，點選上方「雙引擎自動生成」或於此手動編輯..."></textarea>
           </div>
           
-          <div class="j-card">
+          <div class="j-card j-pink">
             <div class="flex justify-between items-center mb-2">
                 <label class="j-label" style="margin-bottom:0">
                     <span class="j-ico" style="color:#35b26f">💬</span> J10 客戶 / 主管滿意度 <span id="j10Source"></span>
@@ -530,7 +553,7 @@
             <textarea id="cellJ10Input" oninput="debounceAutoSaveCloudData()" rows="3" class="w-full border-none p-1 text-[11px] font-medium text-slate-200 bg-transparent outline-none resize-none placeholder-slate-600 leading-relaxed" placeholder="點選上方「雙引擎自動生成」產出草稿..."></textarea>
           </div>
           
-          <div class="j-card">
+          <div class="j-card j-cyan">
             <div class="flex justify-between items-center mb-2">
                 <label class="j-label" style="margin-bottom:0">
                     <span class="j-ico" style="color:#e85d9e">🤝</span> J11 團隊滿意度 <span id="j11Source"></span>
