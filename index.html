@@ -322,7 +322,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.21 J區塊改版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.22 搬移舊資料版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -332,7 +332,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.21 J區塊改版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.22 搬移舊資料版</p>
         </div>
       </div>
       
@@ -351,6 +351,7 @@
         <button id="syncBtn" onclick="manualSync()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-lg hidden items-center gap-1.5 border border-emerald-500">
           ☁️ 儲存雲端
         </button>
+        <button id="migrateBtn" onclick="migrateOldData()" class="px-4 py-1.5 rounded-lg text-xs font-bold transition shadow flex items-center gap-1.5" style="background:#f2f5f9;color:#5b6779;min-height:46px;padding:12px 18px;font-size:13px;border-radius:16px" title="把舊 Drive/Firebase 的月份資料合併進代理">📦 搬移舊資料</button>
       </div>
     </div>
   </header>
@@ -857,6 +858,37 @@
         window.loadFromCloud(false);
       }
     });
+
+    window.migrateOldData = async function() {
+      const btn = document.getElementById('migrateBtn');
+      btn.disabled = true; btn.textContent = '⏳ 搬移中...';
+      try {
+        await window.ensureDriveToken();
+        let old = null;
+        try { old = await window.driveLoad(); } catch(e) { console.warn('舊 Drive 讀取失敗', e); }
+        if ((!old || !old.cloudData) && window.currentUser) {
+          try { const snap = await window.firebaseGetDoc(window.firebaseDoc(window.firebaseDB, "kpi_users", window.currentUser.uid));
+            if (snap.exists()) old = snap.data(); } catch(e) { console.warn('Firebase 讀取失敗', e); }
+        }
+        if (!old || !old.cloudData || !old.cloudData.monthly) { alert('舊 Drive/Firebase 找不到資料。\n若 11 月資料是更早存在其他帳號，請確認登入帳號。'); return; }
+        if (!window.cloudData.monthly) window.cloudData.monthly = {};
+        const months = [];
+        Object.keys(old.cloudData.monthly).forEach(ym => {
+          const om = old.cloudData.monthly[ym];
+          const cur = window.cloudData.monthly[ym];
+          const curHas = cur && cur.worklogData && cur.worklogData.length > 0;
+          if (om && om.worklogData && om.worklogData.length > 0 && !curHas) { window.cloudData.monthly[ym] = om; months.push(ym); }
+        });
+        if (old.cloudData.template && !window.cloudData.template) window.cloudData.template = old.cloudData.template;
+        if (old.cloudData.globalSettings && old.cloudData.globalSettings.projects && old.cloudData.globalSettings.projects.length &&
+            !(window.cloudData.globalSettings && window.cloudData.globalSettings.projects && window.cloudData.globalSettings.projects.length))
+          window.cloudData.globalSettings = old.cloudData.globalSettings;
+        window.applyCloudData({ cloudData: window.cloudData });
+        await window.proxySave({ cloudData: window.cloudData, timestamp: Date.now() }, true);
+        alert(months.length ? ('搬移完成，已合併月份：' + months.join('、') + '\n切換月份即可看到資料。') : '舊資料裡沒有可合併的月份（可能已存在或無工時紀錄）。');
+      } catch(e) { alert('搬移失敗：' + e.message); }
+      finally { btn.disabled = false; btn.textContent = '📦 搬移舊資料'; }
+    };
 
     window.manualSync = async function() {
       const btn = document.getElementById('syncBtn');
