@@ -259,6 +259,16 @@
     body .text-purple-300, body .text-purple-400 { color:#6a4ad0; }
     body .text-emerald-300, body .text-emerald-400 { color:#1e8a4f; }
     body .text-rose-300, body .text-rose-400 { color:#c73e33; }
+    /* v12.19 按鈕比例放大 */
+    body #syncBtn, body #loginBtn { padding:12px 24px; font-size:14px; font-weight:700; border-radius:16px; min-height:46px; }
+    body button[onclick="openSelectDateModal()"] { padding:10px 20px; font-size:13px; font-weight:700; border-radius:14px; min-height:42px; }
+    body button[onclick="generateAllDrafts()"] { padding:14px 28px; font-size:14px; font-weight:700; border-radius:18px; min-height:50px; }
+    body #exportKpiBtn { padding:18px 44px; font-size:16px; font-weight:700; border-radius:22px; min-height:58px; }
+    .day-panel button[onclick="toggleDayForm()"] { padding:11px 26px !important; font-size:14px; font-weight:700; border-radius:99px; min-height:44px; }
+    #dayForm button { padding-top:12px; padding-bottom:12px; font-size:14px; font-weight:700; min-height:46px; }
+    body button[onclick^="regenerateSingle"] { padding:6px 14px; font-size:12px; font-weight:600; }
+    .nav-item { padding:12px 14px; font-size:14px; }
+
 
 
     @media (max-width: 900px) {
@@ -302,7 +312,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.18 檔案管理風版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.19 按鈕放大版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -312,7 +322,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.18 檔案管理風版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.19 按鈕放大版</p>
         </div>
       </div>
       
@@ -673,12 +683,18 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
     provider.addScope('https://www.googleapis.com/auth/drive.appdata');
-    window.driveToken = sessionStorage.getItem('kpi_drive_token') || null;
+    window.driveToken = null;
+    try { const _t = JSON.parse(localStorage.getItem('kpi_drive_token') || 'null');
+      if (_t && _t.exp > Date.now()) window.driveToken = _t.token; } catch(e) {}
+    window.setDriveToken = function(tok){ window.driveToken = tok;
+      try { localStorage.setItem('kpi_drive_token', JSON.stringify({token: tok, exp: Date.now() + 55*60*1000})); } catch(e) {} };
+    window.clearDriveToken = function(){ window.driveToken = null;
+      try { localStorage.removeItem('kpi_drive_token'); } catch(e) {} };
     window.driveFileId = null;
     const DRIVE_FILE = 'kpi-cloud-data.json';
     async function driveFindFile(){
       const r = await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='"+DRIVE_FILE+"'&fields=files(id,modifiedTime)", {headers:{Authorization:'Bearer '+window.driveToken}});
-      if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); }
+      if(r.status===401){ window.clearDriveToken(); }
       if(!r.ok) throw new Error('Drive 查詢失敗 '+r.status);
       const j = await r.json();
       return (j.files && j.files[0]) ? j.files[0].id : null;
@@ -689,14 +705,14 @@
       const body = JSON.stringify(payload);
       if(window.driveFileId){
         const r = await fetch('https://www.googleapis.com/upload/drive/v3/files/'+window.driveFileId+'?uploadType=media', {method:'PATCH', headers:{Authorization:'Bearer '+window.driveToken,'Content-Type':'application/json'}, body});
-        if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); } if(!r.ok) throw new Error('Drive 儲存失敗 '+r.status);
+        if(r.status===401){ window.clearDriveToken(); } if(!r.ok) throw new Error('Drive 儲存失敗 '+r.status);
       } else {
         const meta = {name:DRIVE_FILE, parents:['appDataFolder']};
         const form = new FormData();
         form.append('metadata', new Blob([JSON.stringify(meta)],{type:'application/json'}));
         form.append('file', new Blob([body],{type:'application/json'}));
         const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method:'POST', headers:{Authorization:'Bearer '+window.driveToken}, body:form});
-        if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); } if(!r.ok) throw new Error('Drive 建立失敗 '+r.status);
+        if(r.status===401){ window.clearDriveToken(); } if(!r.ok) throw new Error('Drive 建立失敗 '+r.status);
         window.driveFileId = (await r.json()).id;
       }
     };
@@ -705,7 +721,7 @@
       if(!window.driveFileId) window.driveFileId = await driveFindFile();
       if(!window.driveFileId) return null;
       const r = await fetch('https://www.googleapis.com/drive/v3/files/'+window.driveFileId+'?alt=media', {headers:{Authorization:'Bearer '+window.driveToken}});
-      if(r.status===401){ window.driveToken=null; sessionStorage.removeItem('kpi_drive_token'); } if(!r.ok) throw new Error('Drive 讀取失敗 '+r.status);
+      if(r.status===401){ window.clearDriveToken(); } if(!r.ok) throw new Error('Drive 讀取失敗 '+r.status);
       return await r.json();
     };
     window.cloudLoaded = false;
@@ -714,8 +730,7 @@
       const result = await signInWithPopup(auth, provider);
       const cred = GoogleAuthProvider.credentialFromResult(result);
       if (cred && cred.accessToken) {
-        window.driveToken = cred.accessToken;
-        sessionStorage.setItem('kpi_drive_token', cred.accessToken);
+        window.setDriveToken(cred.accessToken);
         return true;
       }
       return false;
@@ -747,8 +762,7 @@
         const result = await signInWithPopup(auth, provider);
         const cred = GoogleAuthProvider.credentialFromResult(result);
         if (cred && cred.accessToken) {
-          window.driveToken = cred.accessToken;
-          sessionStorage.setItem('kpi_drive_token', cred.accessToken);
+          window.setDriveToken(cred.accessToken);
         }
         await window.loadFromCloud();
       } catch(error) { alert("登入失敗: " + error.message); }
