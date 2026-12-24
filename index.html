@@ -202,6 +202,64 @@
     .glass-card { border: 1px solid #ececf6; }
     /* KPI 草稿審閱區：J 卡粉彩底、輸入框白底 */
     #view-kpi > section:nth-of-type(3) textarea, #view-kpi > section:nth-of-type(3) input { background: #ffffff; }
+    /* ===== v12.18 檔案管理 App 風：白底、淺灰藍卡、飽和彩色 icon/按鈕、輕字重 ===== */
+    :root { --helm-bg:#eef2f7; --helm-panel:#ffffff; --helm-panel-2:#f2f5f9;
+      --helm-text:#2a3242; --helm-heading:#161d2b; --helm-muted:#66738a;
+      --helm-accent:#1f7fd1; --helm-border:#e8edf3; --nav-text:#5b6779;
+      --nav-active-bg:#e8f3fd; --cal-off:#f2f5f9; --cal-empty:#ffffff;
+      --cal-under:#fdeceb; --cal-blank:#f7f9fc; --cal-border:#eef2f7;
+      --month-bg:#f2f5f9; --bar-track:#e6ecf3; }
+    body { font-weight: 400; letter-spacing: .01em; }
+    body .font-black { font-weight: 700; }
+    body .font-extrabold, body .font-bold { font-weight: 600; }
+    body .text-slate-100, body .text-white:not(button *) { color:#161d2b; }
+    body .text-slate-200 { color:#2a3242; } body .text-slate-300 { color:#3d4759; }
+    body .text-slate-400, body .text-slate-500 { color:#66738a; }
+    body .text-slate-600 { color:#8b96a8; }
+    body .text-blue-300, body .text-blue-400, body .text-blue-500 { color:#1f7fd1; }
+    body .bg-slate-900 { background-color:#f2f5f9; }
+    body .bg-slate-800, body .bg-slate-800\/80 { background-color:#ffffff; }
+    body .bg-slate-700 { background-color:#e6ecf3; } body .bg-slate-600 { background-color:#d3dde8; }
+    body .border-slate-500 { border-color:#c3cedd; } body .border-slate-600 { border-color:#dbe3ee; }
+    body .border-slate-700, body .border-slate-800, body .border-slate-800\/80 { border-color:#e8edf3; }
+    body input.bg-slate-900, body select.bg-slate-900, body textarea.bg-slate-900 { background-color:#f2f5f9; border-color:transparent; border-radius:14px; }
+    body input:focus, body select:focus, body textarea:focus { outline:2px solid #7cc0f2; outline-offset:0; }
+    .glass-card { background:#ffffff; border:none; border-radius:28px; box-shadow:0 4px 24px rgba(90,120,160,0.08); }
+    #view-kpi > section:nth-of-type(1), #view-kpi > section:nth-of-type(2), #view-kpi > section:nth-of-type(3) { background:#ffffff; padding:28px; }
+    #view-kpi h2, #view-leave h2 { font-size:22px; font-weight:600; color:#161d2b; letter-spacing:.01em; }
+    .nav-item { font-weight:500; color:#5b6779; border-radius:16px; }
+    .nav-item.active { background:#e8f3fd; color:#1f7fd1; font-weight:600; }
+    .nav-item .nav-ico { background:#f2f5f9 !important; border-radius:12px; width:34px; height:34px; font-size:16px; }
+    body #syncBtn { background:#178a4f; border-color:#178a4f; box-shadow:0 6px 16px rgba(53,178,111,0.35); border-radius:14px; }
+    body #loginBtn { background:#1f7fd1; border-color:#1f7fd1; box-shadow:0 6px 16px rgba(47,143,232,0.35); border-radius:14px; }
+    body button[onclick="openSelectDateModal()"] { background:#e04438; border-color:#e04438; box-shadow:0 6px 16px rgba(240,86,74,0.32); border-radius:14px; }
+    body button[onclick="generateAllDrafts()"] { background-image:linear-gradient(90deg,#7a5ff0,#b04ad0); border-radius:16px; box-shadow:0 6px 18px rgba(122,95,240,0.35); }
+    body #exportKpiBtn { background:linear-gradient(90deg,#178a4f,#1e9e6a); border-radius:20px; box-shadow:0 8px 20px rgba(53,178,111,0.35); }
+    body button[onclick="addDictItem()"], body button[onclick="confirmQuickDateSelect()"] { background:#1f7fd1; border-color:#1f7fd1; border-radius:14px; }
+    body button[onclick^="regenerateSingle"] { background:#f2f5f9; border-color:transparent; color:#1f7fd1; }
+    body button[onclick^="regenerateSingle"]:hover { background:#1f7fd1; color:#fff; }
+    .helm-calendar { background:#f7f9fc; border-radius:24px; border:none; }
+    .calendar-cell.cal-selected { background:#e8f3fd; border-radius:16px; }
+    .calendar-cell.cal-selected .cal-num { background:#1f7fd1; }
+    .calendar-cell.cal-ok .cal-num { background:#e2f5ea; color:#1e8a4f; }
+    .calendar-cell.cal-under { background:#fdeceb; border-radius:16px; }
+    .helm-weekday { color:#8b96a8; font-weight:500; }
+    .day-panel { background:#f7f9fc; border:none; border-radius:24px; }
+    .day-record { background:#ffffff; border:none; border-radius:18px; box-shadow:0 2px 10px rgba(90,120,160,0.07); }
+    .day-record .rec-ico { background:#f2f5f9 !important; border-radius:14px; }
+    .df-input { background:#f2f5f9; border-color:transparent; border-radius:14px; }
+    .df-input:focus { border-color:transparent; outline:2px solid #7cc0f2; }
+    .leave-stat { background:#f2f5f9 !important; border:none; border-radius:20px; }
+    .leave-month { background:#f2f5f9; border:none; border-radius:16px; }
+    body .bg-amber-900\/40, body .bg-amber-950\/40 { background-color:#fdf3e0; }
+    body .bg-purple-900\/40 { background-color:#f1ebfd; }
+    body .bg-emerald-900, body .bg-emerald-900\/40, body .bg-emerald-900\/50, body .bg-emerald-900\/60 { background-color:#e2f5ea; }
+    body .bg-rose-900 { background-color:#fdeceb; }
+    body .text-amber-300, body .text-amber-400 { color:#9a6a00; }
+    body .text-purple-300, body .text-purple-400 { color:#6a4ad0; }
+    body .text-emerald-300, body .text-emerald-400 { color:#1e8a4f; }
+    body .text-rose-300, body .text-rose-400 { color:#c73e33; }
+
 
     @media (max-width: 900px) {
       .side-nav { inset: 0 0 auto 0; width: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 10px; overflow-x: auto; }
@@ -244,7 +302,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.17 分區彩色按鈕版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.18 檔案管理風版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -254,7 +312,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.17 分區彩色按鈕版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.18 檔案管理風版</p>
         </div>
       </div>
       
@@ -363,7 +421,7 @@
         <div class="day-panel">
           <div class="flex items-center justify-between mb-3">
             <div id="dayPanelTitle" class="text-sm font-extrabold" style="color:var(--helm-heading)"></div>
-            <button type="button" onclick="toggleDayForm()" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow transition" style="background:#c04a7a">＋ 新增</button>
+            <button type="button" onclick="toggleDayForm()" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow transition" style="background:#1f7fd1">＋ 新增</button>
           </div>
           <div id="dayForm" class="hidden mb-4 p-4 rounded-2xl" style="background:#fff;box-shadow:0 1px 4px rgba(34,40,42,0.06)">
             <div class="grid grid-cols-2 gap-3">
@@ -380,7 +438,7 @@
               <div class="col-span-2 text-xs font-bold" style="color:var(--helm-muted)">結束時間：<span id="dfEnd" style="color:var(--helm-heading)">—</span></div>
             </div>
             <div class="flex gap-2 mt-3">
-              <button type="button" onclick="saveDayForm()" class="flex-1 py-2 rounded-full text-xs font-bold text-white" style="background:#c04a7a">儲存</button>
+              <button type="button" onclick="saveDayForm()" class="flex-1 py-2 rounded-full text-xs font-bold text-white" style="background:#1f7fd1">儲存</button>
               <button type="button" onclick="hideDayForm()" class="px-5 py-2 rounded-full text-xs font-bold" style="background:#f3f6f4;color:var(--helm-muted)">取消</button>
             </div>
           </div>
