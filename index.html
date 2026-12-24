@@ -12,20 +12,20 @@
     /* 系統配色：跟隨 prefers-color-scheme，淺色為預設、系統深色時自動變深 */
     :root {
       color-scheme: light dark;
-      --helm-bg: #f4f6fa; --helm-panel: #ffffff; --helm-panel-2: #f8fafc;
-      --helm-text: #1e293b; --helm-heading: #0f172a; --helm-muted: #64748b;
-      --helm-accent: #0891b2; --helm-accent-2: #ea580c; --helm-accent-soft: rgba(8,145,178,0.10);
-      --helm-border: #dbe3ee; --helm-glow: 0 1px 3px rgba(15,23,42,0.08);
+      --helm-bg: #e9eef5; --helm-panel: #ffffff; --helm-panel-2: #f8fafc;
+      --helm-text: #1e293b; --helm-heading: #0f172a; --helm-muted: #475569;
+      --helm-accent: #0e7490; --helm-accent-2: #ea580c; --helm-accent-soft: rgba(8,145,178,0.10);
+      --helm-border: #b8c6da; --helm-glow: 0 1px 4px rgba(15,23,42,0.12);
       --side-bg: linear-gradient(180deg, #ffffff, #f1f5f9); --header-bg: rgba(255,255,255,0.92);
       --nav-text: #475569; --nav-active-bg: linear-gradient(90deg, rgba(8,145,178,0.14), rgba(8,145,178,0.03));
       --cal-bg: #ffffff; --cal-off: #f1f5f9; --cal-empty: #f8fafc; --cal-under: #fff1f2; --cal-blank: #f8fafc;
-      --cal-border: #dbe3ee; --month-bg: #f8fafc; --bar-track: #e2e8f0;
+      --cal-border: #b8c6da; --month-bg: #f8fafc; --bar-track: #e2e8f0;
       --side-w: 232px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --helm-bg: #0b1220; --helm-panel: rgba(17,30,52,0.95); --helm-panel-2: rgba(13,34,64,0.85);
-        --helm-text: #dbeafe; --helm-heading: #f0f9ff; --helm-muted: #7d93b2;
+        --helm-text: #dbeafe; --helm-heading: #f0f9ff; --helm-muted: #a9c0da;
         --helm-accent: #22d3ee; --helm-accent-2: #fb923c; --helm-accent-soft: rgba(34,211,238,0.12);
         --helm-border: rgba(34,211,238,0.28); --helm-glow: 0 0 18px rgba(34,211,238,0.16);
         --side-bg: linear-gradient(180deg, rgba(8,20,40,0.97), rgba(4,10,24,0.97)); --header-bg: rgba(5,11,24,0.92);
@@ -42,7 +42,8 @@
     .glass-card { background: var(--helm-panel); border: 1px solid var(--helm-border); box-shadow: var(--helm-glow); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--helm-border); border-radius: 3px; }
-    .status-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px; border: 1px solid transparent; }
+    body .text-\[9px\] { font-size: 10.5px; } body .text-\[10px\] { font-size: 11.5px; } body .text-\[11px\] { font-size: 12px; }
+    .status-badge { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 99px; border: 1px solid transparent; }
 
     /* 左邊主要功能選單 */
     .side-nav { position: fixed; inset: 0 auto 0 0; width: var(--side-w); z-index: 45; display: flex; flex-direction: column;
@@ -98,36 +99,47 @@
 
     /* 淺色系統時，把原深色 Tailwind 工具類對應成淺色 */
     @media (prefers-color-scheme: light) {
-      body .bg-slate-900 { background-color: #f1f5f9; }
+      body .bg-slate-900 { background-color: #eef2f7; }
       body .bg-slate-900\/50 { background-color: rgba(241,245,249,0.7); }
       body .bg-slate-800 { background-color: #ffffff; }
       body .bg-slate-800\/80 { background-color: rgba(255,255,255,0.92); }
-      body .bg-slate-700 { background-color: #e2e8f0; }
+      body .bg-slate-700 { background-color: #dde6f2; } body .bg-slate-600 { background-color: #cbd5e1; }
       body .hover\:bg-slate-700:hover, body .hover\:bg-slate-800:hover { background-color: #e8eef6; }
       body .hover\:bg-slate-600:hover { background-color: #cbd5e1; }
       body .text-slate-100 { color: #0f172a; } body .text-slate-200 { color: #1e293b; }
-      body .text-slate-300 { color: #334155; } body .text-slate-400 { color: #64748b; }
-      body .text-slate-500 { color: #64748b; } body .text-slate-600 { color: #94a3b8; }
+      body .text-slate-300 { color: #334155; } body .text-slate-400 { color: #475569; }
+      body .text-slate-500 { color: #475569; } body .text-slate-600 { color: #64748b; }
       body .hover\:text-slate-200:hover { color: #0f172a; }
-      body .border-slate-500 { border-color: #94a3b8; } body .border-slate-600 { border-color: #cbd5e1; }
-      body .border-slate-700, body .border-slate-800 { border-color: #e2e8f0; }
+      body .border-slate-500 { border-color: #94a3b8; } body .border-slate-600 { border-color: #a8bdd6; }
+      body .border-slate-700, body .border-slate-800, body .border-slate-800\/80 { border-color: #c3d0e2; }
       body .bg-blue-900\/50 { background-color: #dbeafe; } body .bg-blue-900\/20 { background-color: #eff6ff; }
       body .bg-emerald-900\/50, body .bg-emerald-900\/40 { background-color: #d1fae5; }
       body .bg-amber-900\/50 { background-color: #fef3c7; } body .bg-amber-900\/60 { background-color: #fde68a; }
       body .bg-amber-950\/40 { background-color: #fffbeb; }
       body .bg-rose-900\/50 { background-color: #ffe4e6; } body .bg-rose-900\/60 { background-color: #fecdd3; }
       body .bg-orange-950\/20 { background-color: #fff7ed; }
-      body .text-blue-300, body .text-blue-400 { color: #2563eb; }
-      body .text-emerald-300, body .text-emerald-400 { color: #059669; }
+      body .text-blue-300, body .text-blue-400, body .text-blue-500 { color: #1d4ed8; }
+      body .text-emerald-300, body .text-emerald-400 { color: #047857; }
       body .text-amber-200 { color: #92400e; }
-      body .text-amber-300, body .text-amber-400, body .text-amber-500 { color: #b45309; }
-      body .text-rose-300, body .text-rose-400 { color: #e11d48; }
-      body .text-orange-300, body .text-orange-400 { color: #c2410c; }
+      body .text-amber-300, body .text-amber-400, body .text-amber-500, body .text-amber-400\/80 { color: #92400e; }
+      body .text-rose-300, body .text-rose-400, body .text-rose-500\/80 { color: #be123c; }
+      body .text-orange-200, body .text-orange-300, body .text-orange-400, body .text-orange-500\/70 { color: #9a3412; }
       body .text-orange-200\/90 { color: #9a3412; }
-      body .text-purple-300 { color: #7c3aed; } body .text-cyan-300 { color: #0891b2; }
+      body .text-purple-300 { color: #6d28d9; } body .text-cyan-300 { color: #0e7490; }
       body .border-emerald-700, body .border-emerald-800 { border-color: #6ee7b7; }
       body .border-amber-700 { border-color: #fcd34d; } body .border-blue-700 { border-color: #93c5fd; }
       body .border-orange-900\/30, body .border-orange-900\/50 { border-color: #fed7aa; }
+      body .text-white { color: #0f172a; }
+      body .bg-blue-600.text-white, body .bg-blue-500.text-white, body .bg-emerald-600.text-white,
+      body .bg-emerald-500.text-white, body .bg-gradient-to-r.text-white,
+      body .hover\:bg-blue-600:hover.text-white { color: #ffffff; }
+      body .hover\:text-white:hover { color: #0f172a; }
+      body .hover\:bg-blue-600:hover, body .hover\:bg-emerald-500:hover { color: #ffffff; }
+      body .bg-rose-900 { background-color: #ffe4e6; } body .bg-emerald-900, body .bg-emerald-900\/60 { background-color: #d1fae5; }
+      body .bg-blue-900 { background-color: #dbeafe; } body .bg-orange-900 { background-color: #ffedd5; }
+      body .placeholder-slate-600::placeholder { color: #64748b; }
+      body input.bg-slate-900, body select.bg-slate-900, body textarea.bg-slate-900 { background-color: #ffffff; border-color: #94a3b8; }
+      body .border-rose-800 { border-color: #fda4af; } body .border-rose-500\/50 { border-color: #fb7185; }
     }
 
     @media (max-width: 900px) {
@@ -171,7 +183,7 @@
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.11 Google Drive 儲存版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.12 可讀性配色版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -181,7 +193,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.11 Google Drive 儲存版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.12 可讀性配色版</p>
         </div>
       </div>
       
