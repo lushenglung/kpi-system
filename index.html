@@ -898,13 +898,13 @@
         if (proxyData === null && !window.currentUser) { window.cloudLoaded = true; const b=document.getElementById('syncBtn'); if (b) { b.classList.remove('hidden'); b.classList.add('flex'); } return; }
       } catch(e) {
         if (e.message === 'bad-password' && interactive) { alert('密碼錯誤，請再點一次儲存雲端重新輸入'); return; }
-        if (!window.currentUser) { const b=document.getElementById('syncBtn'); if (b && !window.cloudLoaded) { b.classList.remove('hidden'); b.classList.add('flex'); b.innerHTML = `<span>🔑 點此輸入密碼載入資料</span>`; } return; }
+        { const b=document.getElementById('syncBtn'); if (b && !window.cloudLoaded) { b.classList.remove('hidden'); b.classList.add('flex'); b.innerHTML = `<span>🔑 點此輸入密碼載入資料</span>`; } return; }
         console.warn('代理載入失敗，改走 Drive 直連', e);
       }
       if (!window.currentUser) return;
       if (!window.driveToken) {
         const btn = document.getElementById('syncBtn');
-        if (btn && !window.cloudLoaded) btn.innerHTML = `<span>🔑 點此授權 Drive 載入資料</span>`;
+        if (btn && !window.cloudLoaded) btn.innerHTML = `<span>🔑 點此輸入密碼載入資料</span>`;
         return;
       }
       if (window.driveToken) {
@@ -974,7 +974,7 @@
           }
         }
         if (!docSnap.exists() && window.driveToken) window.cloudLoaded = true;
-      } catch (e) { console.error("雲端讀取失敗", e); if (window.driveToken) window.cloudLoaded = true; else { const btn=document.getElementById('syncBtn'); if (btn) btn.innerHTML = `<span>🔑 點此授權 Drive 載入資料</span>`; } }
+      } catch (e) { console.error("雲端讀取失敗", e); if (window.driveToken) window.cloudLoaded = true; else { const btn=document.getElementById('syncBtn'); if (btn) btn.innerHTML = `<span>🔑 點此輸入密碼載入資料</span>`; } }
     }
   </script>
 
