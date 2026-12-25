@@ -322,7 +322,64 @@
     .drawer-closed #editDrawer { transform: translateX(100%); }
     
     .drag-target-hover { outline: 2px dashed #38bdf8 !important; background-color: rgba(56, 189, 248, 0.15) !important; }
-    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* ===== v12.24 手機版修正：上方固定淺色、按鈕統一尺寸、代辦事項 ===== */
+    :root { color-scheme: light; }
+    .side-nav { background:#ffffff !important; color:#2a3242; }
+    header { background:rgba(255,255,255,0.96) !important; border-bottom:1px solid #e8edf3 !important; }
+    .brand-text h1 { color:#161d2b !important; }
+    .brand-text p, .nav-caption, .side-foot { color:#8b96a8 !important; }
+    .nav-item { color:#5b6779 !important; min-height:48px; }
+    .nav-item.active { background:#e8f3fd !important; color:#1f7fd1 !important; }
+    #mainViewTitle { color:#161d2b !important; }
+    /* 按鈕統一：主要按鈕高 46、字 14；小按鈕高 38、字 12.5 */
+    button { min-height:46px; font-size:14px; }
+    header button, header #userInfo { min-height:46px; }
+    header .flex.items-center.gap-3 > button { padding:0 18px !important; font-size:13.5px !important; border-radius:14px !important; }
+    #migrateBtn { padding:0 18px !important; font-size:13.5px !important; }
+    select, input[type="text"], input[type="date"], input[type="number"], input[type="time"] { min-height:46px; }
+    label.relative.cursor-pointer { min-height:48px; padding:0 18px !important; font-size:13.5px !important; border-radius:14px !important; }
+    button[onclick^="regenerateSingle"], button[onclick="refreshFromCalendar()"] { min-height:38px; font-size:12.5px !important; padding:0 14px !important; }
+    #workdayBadges button, #missingQuickActionBtns button { min-height:36px; font-size:12px; }
+    .day-record button { min-height:38px; font-size:12.5px; padding:0 12px; }
+    #logoutBtn { min-height:32px; font-size:12px; padding:0 8px; }
+    /* 代辦事項 */
+    .todo-form { display:grid; grid-template-columns:1fr 170px 110px auto; gap:10px; margin-bottom:16px; }
+    .todo-form .df-input { min-height:48px; font-size:14px; }
+    .todo-add-btn { background:#1f7fd1; color:#fff; font-weight:700; border-radius:14px; padding:0 22px; min-height:48px; white-space:nowrap; box-shadow:0 6px 16px rgba(47,143,232,0.32); }
+    .todo-filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .todo-filter { min-height:40px; padding:0 18px; border-radius:99px; background:#f2f5f9; color:#5b6779; font-size:13px; font-weight:600; }
+    .todo-filter.active { background:#1f7fd1; color:#fff; }
+    .todo-item { display:flex; align-items:center; gap:12px; background:#f7f9fc; border-radius:16px; padding:12px 14px; }
+    .todo-item.done { opacity:.55; }
+    .todo-item.overdue { background:#fdeceb; }
+    .todo-check { width:26px; height:26px; min-height:26px; flex:none; border-radius:50%; border:2px solid #c3cedd; background:#fff; color:#fff; font-size:14px; line-height:1; padding:0; }
+    .todo-item.done .todo-check { background:#178a4f; border-color:#178a4f; }
+    .todo-main { flex:1; min-width:0; }
+    .todo-title { font-size:14.5px; font-weight:600; color:#2a3242; word-break:break-word; }
+    .todo-item.done .todo-title { text-decoration:line-through; }
+    .todo-meta { font-size:11.5px; color:#8b96a8; margin-top:2px; }
+    .todo-item.overdue .todo-meta { color:#c73e33; font-weight:700; }
+    .todo-pri { flex:none; font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px; }
+    .todo-pri.high { background:#fdeceb; color:#c73e33; } .todo-pri.normal { background:#e8f3fd; color:#1f7fd1; } .todo-pri.low { background:#eef2f7; color:#8b96a8; }
+    .todo-del { flex:none; min-height:38px; padding:0 12px; border-radius:10px; background:#fff; color:#c73e33; font-size:12.5px; font-weight:600; }
+    .todo-empty { text-align:center; color:#8b96a8; font-size:13px; padding:28px 0; }
+    @media (max-width: 900px) {
+      .side-nav { background:#ffffff !important; box-shadow:0 2px 14px rgba(90,120,160,0.12); }
+      .nav-item { min-height:46px; padding:6px 12px; font-size:13.5px; }
+      .content-wrap { padding-top:64px; }
+      header .max-w-7xl { padding:10px 14px; gap:10px; }
+      header .flex.items-center.gap-3 { flex-wrap:wrap; gap:8px; }
+      header .flex.items-center.gap-3 > button { flex:1 1 auto; justify-content:center; }
+      main.max-w-7xl { padding-left:14px; padding-right:14px; margin-top:14px; }
+      #view-kpi > section, #view-leave section, #view-todo section { padding:18px !important; }
+      .todo-form { grid-template-columns:1fr 1fr; }
+      .todo-form #todoTitle { grid-column:1 / -1; }
+      .todo-add-btn { grid-column:1 / -1; }
+      .calendar-cell, .calendar-blank { min-height:58px; }
+    }
+
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   </style>
 </head>
 <body class="antialiased min-h-screen pb-20 drawer-closed">
@@ -340,12 +397,12 @@
     <nav id="mainNav">
       <button type="button" class="nav-item active" data-view="kpi" onclick="switchMainView('kpi', this)"><span class="nav-ico">📊</span>KPI 工時填表</button>
       <button type="button" class="nav-item" data-view="leave" onclick="switchMainView('leave', this)"><span class="nav-ico">🏖️</span>年度餘假</button>
-      <div class="nav-caption">預留功能</div>
-      <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能一')"><span class="nav-ico">🧭</span>待新增功能一<span class="nav-soon">未實作</span></button>
+      <div class="nav-caption">其他功能</div>
+      <button type="button" class="nav-item" data-view="todo" onclick="switchMainView('todo', this)"><span class="nav-ico">✅</span>代辦事項<span id="todoNavBadge" class="nav-soon hidden"></span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.23 粉彩日曆看板版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.24 手機版＋代辦事項版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -355,7 +412,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.23 粉彩日曆看板版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.24 手機版＋代辦事項版</p>
         </div>
       </div>
       
@@ -591,6 +648,31 @@
      </section>
    </div>
 
+
+   <!-- 代辦事項 -->
+   <div id="view-todo" class="space-y-6 hidden">
+     <section class="glass-card rounded-2xl p-6">
+       <h2 class="text-lg font-extrabold mb-1" style="color:var(--helm-heading)">✅ 代辦事項</h2>
+       <p class="text-[11px] mb-5" style="color:var(--helm-muted)">新增後自動儲存並同步雲端，手機與電腦開啟同一網址即可看到。逾期未完成會標紅。</p>
+       <div class="todo-form">
+         <input id="todoTitle" type="text" class="df-input" placeholder="代辦內容，例如：回覆客戶信件" onkeydown="if(event.key==='Enter')addTodo()">
+         <input id="todoDue" type="date" class="df-input">
+         <select id="todoPriority" class="df-input">
+           <option value="normal">一般</option><option value="high">重要</option><option value="low">不急</option>
+         </select>
+         <button type="button" class="todo-add-btn" onclick="addTodo()">＋ 新增代辦</button>
+       </div>
+       <div class="todo-filters" id="todoFilters">
+         <button type="button" data-filter="all" class="todo-filter active" onclick="setTodoFilter('all',this)">全部</button>
+         <button type="button" data-filter="open" class="todo-filter" onclick="setTodoFilter('open',this)">未完成</button>
+         <button type="button" data-filter="today" class="todo-filter" onclick="setTodoFilter('today',this)">今天到期</button>
+         <button type="button" data-filter="done" class="todo-filter" onclick="setTodoFilter('done',this)">已完成</button>
+       </div>
+       <div id="todoSummary" class="text-xs font-bold mb-3" style="color:var(--helm-muted)"></div>
+       <div id="todoList" class="space-y-2.5"></div>
+     </section>
+   </div>
+
    <!-- 預留功能（尚未實作） -->
    <div id="view-placeholder" class="hidden">
      <section class="glass-card rounded-2xl p-10 text-center">
@@ -803,6 +885,7 @@
         if (b2) { b2.className = "bg-emerald-900/50 border border-emerald-700 px-1.5 py-0.5 rounded shadow-sm text-[9px] truncate max-w-[80px] text-emerald-300"; b2.textContent = window.kpiTemplateFileName; }
       }
       window.restoreMonthData();
+      if (window.renderTodos) window.renderTodos();
       window.cloudLoaded = true;
       const btn = document.getElementById('syncBtn');
       if (btn) { btn.classList.remove('hidden'); btn.classList.add('flex'); btn.innerHTML = `<span>☁️</span> 儲存雲端`; }
@@ -2436,9 +2519,82 @@ ${deductSection}
       } catch (err) { alert("匯出發生錯誤：" + err.message); }
     }
 
+
+    // --- 代辦事項：存 cloudData.globalSettings.todos，同步雲端代理；未載入雲端時先存本機 ---
+    window.todoFilter = 'all';
+    window.getTodos = function() {
+        if (window.cloudData && window.cloudData.globalSettings && Array.isArray(window.cloudData.globalSettings.todos))
+            return window.cloudData.globalSettings.todos;
+        try { return JSON.parse(localStorage.getItem('kpi_todos') || '[]'); } catch(e) { return []; }
+    };
+    window.saveTodos = function(list) {
+        if (!window.cloudData) window.cloudData = { monthly:{}, globalSettings:{ projects:[] } };
+        if (!window.cloudData.globalSettings) window.cloudData.globalSettings = { projects:[] };
+        window.cloudData.globalSettings.todos = list;
+        try { localStorage.setItem('kpi_todos', JSON.stringify(list)); } catch(e) {}
+        if (window.cloudLoaded && window.silentSyncToCloud) window.silentSyncToCloud();
+    };
+    window.setTodoFilter = function(f, btn) {
+        window.todoFilter = f;
+        document.querySelectorAll('#todoFilters .todo-filter').forEach(b => b.classList.toggle('active', b === btn));
+        window.renderTodos();
+    };
+    window.addTodo = function() {
+        const titleEl = document.getElementById('todoTitle');
+        const title = titleEl.value.trim();
+        if (!title) { titleEl.focus(); return; }
+        const list = window.getTodos();
+        list.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+            title: title, due: document.getElementById('todoDue').value || '',
+            priority: document.getElementById('todoPriority').value || 'normal',
+            done: false, createdAt: Date.now() });
+        window.saveTodos(list);
+        titleEl.value = ''; document.getElementById('todoDue').value = '';
+        window.renderTodos();
+    };
+    window.toggleTodo = function(id) {
+        const list = window.getTodos();
+        const t = list.find(x => x.id === id); if (!t) return;
+        t.done = !t.done; t.doneAt = t.done ? Date.now() : null;
+        window.saveTodos(list); window.renderTodos();
+    };
+    window.deleteTodo = function(id) {
+        const list = window.getTodos();
+        const t = list.find(x => x.id === id);
+        if (!confirm('刪除代辦「' + (t ? t.title : '') + '」？')) return;
+        window.saveTodos(list.filter(x => x.id !== id)); window.renderTodos();
+    };
+    window.renderTodos = function() {
+        const box = document.getElementById('todoList'); if (!box) return;
+        const list = window.getTodos();
+        const today = new Date(); const todayStr = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+        const open = list.filter(t => !t.done);
+        const badge = document.getElementById('todoNavBadge');
+        if (badge) { badge.textContent = open.length ? String(open.length) : ''; badge.classList.toggle('hidden', !open.length); }
+        const overdue = open.filter(t => t.due && t.due < todayStr).length;
+        const sum = document.getElementById('todoSummary');
+        if (sum) sum.textContent = '未完成 ' + open.length + ' 件' + (overdue ? '（逾期 ' + overdue + ' 件）' : '') + '・已完成 ' + (list.length - open.length) + ' 件';
+        const priRank = { high:0, normal:1, low:2 };
+        let shown = list.slice().sort((a,b) => (a.done - b.done) || ((a.due||'9999') < (b.due||'9999') ? -1 : (a.due||'9999') > (b.due||'9999') ? 1 : 0) || (priRank[a.priority] - priRank[b.priority]));
+        if (window.todoFilter === 'open') shown = shown.filter(t => !t.done);
+        if (window.todoFilter === 'done') shown = shown.filter(t => t.done);
+        if (window.todoFilter === 'today') shown = shown.filter(t => !t.done && t.due && t.due <= todayStr);
+        if (!shown.length) { box.innerHTML = '<div class="todo-empty">目前沒有代辦事項</div>'; return; }
+        const priLabel = { high:'重要', normal:'一般', low:'不急' };
+        box.innerHTML = shown.map(t => {
+            const isOver = !t.done && t.due && t.due < todayStr;
+            const dueTxt = t.due ? ((isOver ? '逾期・' : '到期 ') + t.due.replace(/-/g,'/')) : '無期限';
+            return '<div class="todo-item' + (t.done ? ' done' : '') + (isOver ? ' overdue' : '') + '">' +
+              '<button type="button" class="todo-check" onclick="toggleTodo(\'' + t.id + '\')" aria-label="完成切換">' + (t.done ? '✓' : '') + '</button>' +
+              '<div class="todo-main"><div class="todo-title">' + escapeLeaveHtml(t.title) + '</div><div class="todo-meta">' + dueTxt + '</div></div>' +
+              '<span class="todo-pri ' + t.priority + '">' + (priLabel[t.priority] || '一般') + '</span>' +
+              '<button type="button" class="todo-del" onclick="deleteTodo(\'' + t.id + '\')">刪除</button></div>';
+        }).join('');
+    };
+
     // --- 左邊主要功能選單切換 ---
     window.switchMainView = function(view, btn, placeholderName) {
-        ["kpi", "leave", "placeholder"].forEach(v => {
+        ["kpi", "leave", "todo", "placeholder"].forEach(v => {
             const el = document.getElementById("view-" + v);
             if (el) el.classList.toggle("hidden", v !== view);
         });
@@ -2447,6 +2603,9 @@ ${deductSection}
         if (view === "leave") {
             if (title) title.textContent = "年度餘假";
             window.renderLeaveBalance();
+        } else if (view === "todo") {
+            if (title) title.textContent = "代辦事項";
+            window.renderTodos();
         } else if (view === "placeholder") {
             if (title) title.textContent = placeholderName || "待新增功能";
             const pt = document.getElementById("placeholderTitle");
