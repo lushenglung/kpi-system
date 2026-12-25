@@ -395,14 +395,14 @@
     </div>
     <div class="nav-caption">主要功能</div>
     <nav id="mainNav">
+      <button type="button" class="nav-item" data-view="todo" onclick="switchMainView('todo', this)"><span class="nav-ico">✅</span>代辦事項<span id="todoNavBadge" class="nav-soon hidden"></span></button>
       <button type="button" class="nav-item active" data-view="kpi" onclick="switchMainView('kpi', this)"><span class="nav-ico">📊</span>KPI 工時填表</button>
       <button type="button" class="nav-item" data-view="leave" onclick="switchMainView('leave', this)"><span class="nav-ico">🏖️</span>年度餘假</button>
       <div class="nav-caption">其他功能</div>
-      <button type="button" class="nav-item" data-view="todo" onclick="switchMainView('todo', this)"><span class="nav-ico">✅</span>代辦事項<span id="todoNavBadge" class="nav-soon hidden"></span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能二')"><span class="nav-ico">🛰️</span>待新增功能二<span class="nav-soon">未實作</span></button>
       <button type="button" class="nav-item" data-view="placeholder" onclick="switchMainView('placeholder', this, '待新增功能三')"><span class="nav-ico">⚓</span>待新增功能三<span class="nav-soon">未實作</span></button>
     </nav>
-    <div class="side-foot">v12.24 手機版＋代辦事項版<br>原 KPI 功能與計算邏輯不變</div>
+    <div class="side-foot">v12.25 代辦事項置頂版<br>原 KPI 功能與計算邏輯不變</div>
   </aside>
 
   <div class="content-wrap">
@@ -412,7 +412,7 @@
       <div class="flex items-center gap-3">
         <div>
           <h1 id="mainViewTitle" class="text-base font-bold tracking-wide text-slate-100">工時 & KPI 自動填表系統</h1>
-          <p class="text-[10px]" style="color:var(--helm-accent)">v12.24 手機版＋代辦事項版</p>
+          <p class="text-[10px]" style="color:var(--helm-accent)">v12.25 代辦事項置頂版</p>
         </div>
       </div>
       
